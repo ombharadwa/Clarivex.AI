@@ -1,10 +1,8 @@
-import type { Request, Response } from 'express';
-import app from '../server';
-
-// Vercel can pass a function-relative URL; normalize it to the Express route prefix.
-export default function handler(req: Request, res: Response) {
-  if (req.url && !req.url.startsWith('/api/')) {
-    req.url = `/api/${req.url.replace(/^\\/+/, '')}`;
-  }
-  return app(req, res);
+// Vercel routes known API paths to their own functions (chat, health, ai/status).
+// Anything else that reaches this catch-all must answer with JSON so the SPA
+// never receives an HTML error page in place of an API response.
+export default function handler(req: any, res: any) {
+  const path = String(req.url || '').split('?')[0];
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(404).json({ error: 'API route not found', path });
 }
