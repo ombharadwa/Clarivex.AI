@@ -20,13 +20,13 @@ Clarivex.AI is an AI-driven software and digital transformation platform built a
 
 - **Floating AI Assistant**:
   - Global floating chat widget with speech synthesis (Text-to-Speech) and on-device voice input.
-  - Connected to backend `/api/chat`, answered by a hosted LLM with Clarivex-1 as the offline fallback.
+  - Connected to backend `/api/chat`, answered by a hosted LLM with Clarivex.ai as the offline fallback.
 
 - **Answer backend**:
   - `/api/chat` routes to a hosted chat-completions provider so the assistant can answer arbitrary questions (general knowledge, science, coding, maths, history) as well as Clarivex.AI questions.
   - Supported providers: Groq, Google Gemini, OpenRouter (all with free tiers) and OpenAI (paid). The first configured key wins; failures fall through to the next provider.
   - With no key configured, a keyless public endpoint is used so the assistant still works out of the box. Set `LLM_ALLOW_KEYLESS=false` to require your own key.
-  - Clarivex-1 remains the final offline fallback, guarded so it only answers on-brand questions instead of returning unrelated text.
+  - Clarivex.ai remains the final offline fallback, guarded so it only answers on-brand questions instead of returning unrelated text.
 
 - **Abuse protection**:
   - `/api/chat` is rate limited per client with a token bucket (burst 20, sustained ~12 req/min). Over-limit requests get `429` with a `Retry-After` header.
@@ -39,7 +39,7 @@ Clarivex.AI is an AI-driven software and digital transformation platform built a
   - Send `stream: true` to `/api/chat` to opt in; the response is `text/event-stream` with `delta` / `done` / `error` events. Omitting it returns the original JSON shape.
   - Client disconnects abort the upstream provider request, so a cancelled answer stops costing tokens.
 
-- **Clarivex-1 (local model)**:
+- **Clarivex.ai (local model)**:
   - A 5.4M-parameter decoder-only transformer trained from scratch on Clarivex.AI domain knowledge.
   - Pure-TypeScript inference runtime — no native dependencies, no network calls.
   - Full training pipeline in [`ml/`](./ml): corpus builder, BPE tokenizer, PyTorch trainer, weight exporter.
@@ -68,7 +68,7 @@ npm test
 npm run build
 ```
 
-No environment variables are required to run the app. Clarivex-1 loads its weights from `ml/artifacts/` at startup, and the keyless LLM endpoint answers general questions.
+No environment variables are required to run the app. Clarivex.ai loads its weights from `ml/artifacts/` at startup, and the keyless LLM endpoint answers general questions.
 
 For reliable, production-grade answers, copy `.env.example` to `.env.local` and set one **free** provider key:
 
@@ -89,7 +89,7 @@ See [`.env.example`](./.env.example) for every supported variable.
 - `public/` — static files copied verbatim into `dist/` by Vite. This includes the standalone `ai-workspace.html` page and the `chatbot.js` widget client.
 - `ml/` — training pipeline and exported weights.
 
-## Training Clarivex-1
+## Training Clarivex.ai
 
 All model knowledge lives in [`ml/knowledge.py`](./ml/knowledge.py). To change what the model knows, edit that file and re-run the pipeline:
 

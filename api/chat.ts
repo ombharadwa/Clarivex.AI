@@ -82,7 +82,7 @@ async function streamHostedAnswer(
         // A throttled provider is a capacity limit, not a broken deployment, so
         // answer with guidance instead of a raw HTTP 429.
         sse.delta(BUSY_REPLY);
-        sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+        sse.done({ model: 'clarivex.ai', provider: 'clarivex.ai', grounded: false });
       } else {
         sse.error(error?.message || 'The answer service is unavailable.');
       }
@@ -94,7 +94,7 @@ async function streamHostedAnswer(
   }
 }
 
-/** Answer from Clarivex-1 when the question is on-brand, else null. */
+/** Answer from Clarivex.ai when the question is on-brand, else null. */
 function localAnswer(turns: ChatTurn[]) {
   const lastUser = [...turns].reverse().find(t => t.role === 'user');
   if (!lastUser || !isOnDomain(lastUser.content)) return null;
@@ -111,8 +111,8 @@ function localAnswer(turns: ChatTurn[]) {
 
   return {
     reply: result.text || 'I could not produce an answer for that. Please rephrase the question.',
-    model: 'clarivex-1',
-    provider: 'clarivex-1',
+    model: 'clarivex.ai',
+    provider: 'clarivex.ai',
   };
 }
 
@@ -180,11 +180,11 @@ export default async function handler(req: any, res: any) {
         });
       } catch (error: any) {
         hostedError = error;
-        console.warn('[api/chat] hosted LLM unavailable, falling back to Clarivex-1:', error?.message);
+        console.warn('[api/chat] hosted LLM unavailable, falling back to Clarivex.ai:', error?.message);
       }
     }
 
-    // Offline fallback: Clarivex-1 answers on-brand questions from its corpus.
+    // Offline fallback: Clarivex.ai answers on-brand questions from its corpus.
     const lastUser = [...turns].reverse().find(t => t.role === 'user');
     if (!lastUser || !isOnDomain(lastUser.content)) {
       // A throttled provider is a capacity limit, not a broken deployment, so
@@ -193,14 +193,14 @@ export default async function handler(req: any, res: any) {
       if (wantsStream(req.body)) {
         const sse = openSse(res);
         sse.delta(reply);
-        sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+        sse.done({ model: 'clarivex.ai', provider: 'clarivex.ai', grounded: false });
         sse.close();
         return;
       }
       return res.status(200).json({
         reply,
-        model: 'clarivex-1',
-        provider: 'clarivex-1',
+        model: 'clarivex.ai',
+        provider: 'clarivex.ai',
         grounded: false,
         sources: [],
         usage: { promptTokens: 0, completionTokens: 0, latencyMs: 0 },
@@ -211,7 +211,7 @@ export default async function handler(req: any, res: any) {
     if (!model) {
       return res.status(503).json({
         error:
-          'No answer backend is available. Set OPENAI_API_KEY (or GEMINI_API_KEY) for general answers, or run "python ml/train.py" to build the local Clarivex-1 weights.',
+          'No answer backend is available. Set OPENAI_API_KEY (or GEMINI_API_KEY) for general answers, or run "python ml/train.py" to build the local Clarivex.ai weights.',
       });
     }
 
@@ -228,15 +228,15 @@ export default async function handler(req: any, res: any) {
     if (wantsStream(req.body)) {
       const sse = openSse(res);
       sse.delta(reply);
-      sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+      sse.done({ model: 'clarivex.ai', provider: 'clarivex.ai', grounded: false });
       sse.close();
       return;
     }
 
     return res.status(200).json({
       reply,
-      model: 'clarivex-1',
-      provider: 'clarivex-1',
+      model: 'clarivex.ai',
+      provider: 'clarivex.ai',
       grounded: false,
       sources: [],
       usage: {

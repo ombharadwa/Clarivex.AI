@@ -1,4 +1,4 @@
-"""Train a byte-level BPE tokenizer for Clarivex-1.
+"""Train a byte-level BPE tokenizer for Clarivex.ai.
 
 Run:  python ml/train_tokenizer.py
 """

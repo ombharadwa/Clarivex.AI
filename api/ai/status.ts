@@ -5,7 +5,7 @@ export default function handler(_req: any, res: any) {
   const model = getClarivex1();
 
   res.status(200).json({
-    activeProvider: hasHostedProvider() ? 'hosted-llm' : 'Clarivex-1 (local)',
+    activeProvider: hasHostedProvider() ? 'hosted-llm' : 'Clarivex.ai (local)',
     externalProviders: hasHostedProvider(),
     ready: Boolean(model) || hasHostedProvider(),
     model: model

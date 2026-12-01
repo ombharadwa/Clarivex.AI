@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PageTab } from '../types';
 import { Reveal } from '../components/Reveal';
-import { useLanguage } from '../context/LanguageContext';
+import { SectionHeading } from '../components/SectionHeading';
+import { Accordion } from '../components/Accordion';
 import { AI_SERVICES, SOFTWARE_SOLUTIONS } from '../data/services';
 import { streamChat } from '../utils/chatStream';
 import {
@@ -14,11 +15,16 @@ import {
   Layers,
   ShieldCheck,
   Send,
-  Building,
+  Building2,
   FileText,
   Globe,
   Cloud,
   Smartphone,
+  Check,
+  Terminal,
+  Gauge,
+  Lock,
+  Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -41,108 +47,114 @@ const ICONS: Record<string, LucideIcon> = {
 
 const HOME_SERVICES = [...AI_SERVICES.slice(0, 4), ...SOFTWARE_SOLUTIONS.slice(0, 2)];
 
-const PROCESS = [
-  { num: '01', title: 'Discovery', desc: 'Business requirement analysis & scoping' },
-  { num: '02', title: 'Strategy', desc: 'Solution architecture & planning' },
-  { num: '03', title: 'Design', desc: 'Wireframes & UI/UX design' },
-  { num: '04', title: 'Development', desc: 'Agile AI implementation' },
-  { num: '05', title: 'Testing', desc: 'QA & performance optimization' },
-  { num: '06', title: 'Deployment', desc: 'Production launch & go-live' },
-  { num: '07', title: 'Support', desc: 'Continuous maintenance & growth' },
+const METRICS = [
+  { value: '10+', label: 'Projects delivered' },
+  { value: '7', label: 'Industries served' },
+  { value: '4', label: 'AI products' },
+  { value: '98.7%', label: 'Answer accuracy' },
 ];
 
-const WHY_US = [
+const PROCESS = [
+  { num: '01', title: 'Discovery', desc: 'Requirements, constraints and success criteria in writing.' },
+  { num: '02', title: 'Architecture', desc: 'Model choice, data flow and the deployment target.' },
+  { num: '03', title: 'Prototype', desc: 'The riskiest slice built first, in front of real users.' },
+  { num: '04', title: 'Build', desc: 'Two-week sprints with a demo at the end of each one.' },
+  { num: '05', title: 'Harden', desc: 'Evaluation, load testing and security review.' },
+  { num: '06', title: 'Launch', desc: 'Production rollout with monitoring and rollback.' },
+  { num: '07', title: 'Operate', desc: 'Ongoing tuning, cost control and feature work.' },
+];
+
+const WHY_US: { title: string; desc: string; icon: LucideIcon }[] = [
   {
-    title: 'AI-First Development',
-    desc: 'Every solution is built AI-native from the ground up, not bolted-on as an afterthought.',
+    title: 'AI-native, not bolted on',
+    desc: 'The model is part of the architecture from the first diagram, not a feature added at the end.',
     icon: Zap,
   },
   {
-    title: 'Enterprise Scalability',
-    desc: 'Architecture designed to handle 10x growth without performance degradation.',
+    title: 'Built to scale',
+    desc: 'Load-tested pipelines and cost ceilings designed for ten times your current volume.',
     icon: TrendingUp,
   },
   {
-    title: 'Rapid Delivery',
-    desc: 'Agile methodology with 2-week sprints. MVP delivery in 6–8 weeks, not months.',
-    icon: ArrowRight,
+    title: 'Two-week increments',
+    desc: 'Working software every sprint. No six-month silence followed by a reveal.',
+    icon: Gauge,
   },
   {
-    title: 'Enterprise Security',
-    desc: 'Bank-grade encryption, data privacy compliance, and secure cloud infrastructure.',
-    icon: ShieldCheck,
+    title: 'Security by default',
+    desc: 'Private model hosting, data residency options and a written threat model per system.',
+    icon: Lock,
   },
   {
-    title: 'Multi-Domain Expertise',
-    desc: 'Cross-industry experience across 7+ verticals including healthcare, finance, and retail.',
-    icon: Building,
+    title: 'Cross-industry depth',
+    desc: 'Seven verticals of prior work, so we start from patterns instead of a blank page.',
+    icon: Building2,
   },
   {
-    title: 'Dedicated Support',
-    desc: 'Dedicated account manager and 24/7 technical support post-deployment.',
-    icon: Sparkles,
+    title: 'You own everything',
+    desc: 'Code in your repository, models on your infrastructure, documentation as we go.',
+    icon: Users,
   },
 ];
 
 const MARQUEE = [
-  { icon: '🏥', label: 'Healthcare' },
-  { icon: '💰', label: 'Finance & Banking' },
-  { icon: '🏛️', label: 'Government' },
-  { icon: '🛒', label: 'Retail & E-Commerce' },
-  { icon: '📚', label: 'Education' },
-  { icon: '🏭', label: 'Manufacturing' },
-  { icon: '🚚', label: 'Logistics' },
+  'Healthcare',
+  'Finance & Banking',
+  'Government',
+  'Retail & E-Commerce',
+  'Education',
+  'Manufacturing',
+  'Logistics',
 ];
 
-const CHART_BARS = [45, 72, 38, 85, 62, 91, 55, 78, 88, 42, 95, 67];
-const PERF_BARS = [60, 45, 80, 55, 90, 70, 85, 65, 95, 75, 88, 92];
+const FAQ = [
+  {
+    question: 'What can the AI Workspace actually do?',
+    answer:
+      'It answers general questions, explains code, drafts documents and reasons over files you attach. It runs on Clarivex.ai with a hosted model behind it for broad world knowledge, so it is not limited to questions about this company.',
+  },
+  {
+    question: 'How long does a first project take?',
+    answer:
+      'A scoped sprint is four weeks and produces working software. A production system with integrations, evaluation and monitoring typically takes eight to twelve weeks.',
+  },
+  {
+    question: 'Do you replace our existing team?',
+    answer:
+      'No. We embed alongside your engineers, work in your repository and write documentation as we go so ownership transfers cleanly.',
+  },
+  {
+    question: 'Where does our data go?',
+    answer:
+      'Wherever you require. We can run entirely inside your cloud account, use a private deployment of Clarivex.ai, or route to a hosted provider under a data processing agreement.',
+  },
+];
 
-const WORKFLOWS = [
-  { label: 'Data Processing', pct: 87 },
-  { label: 'Predictive Engine', pct: 72 },
-  { label: 'NLP Pipeline', pct: 94 },
+const DEMO_SUGGESTIONS = [
+  'What services do you offer?',
+  'How does your process work?',
+  'Which industries do you serve?',
 ];
 
 export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
-  const { t } = useLanguage();
-
-  const [stats, setStats] = useState({ projects: 0, industries: 0, products: 0 });
-  const [queriesDay, setQueriesDay] = useState(0);
-  const [automations, setAutomations] = useState(0);
-  const [accuracy, setAccuracy] = useState(0);
-
   const [demoMsgs, setDemoMsgs] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
     {
       role: 'assistant',
-      text: "Hi! I'm the Clarivex.AI assistant. Ask me about our services, pricing, or how we work — or anything else.",
+      text: "Hi — I'm the Clarivex assistant. Ask me about our services, process or pricing, or anything else you're curious about.",
     },
   ]);
   const [demoInput, setDemoInput] = useState('');
   const [demoTyping, setDemoTyping] = useState(false);
   const [showDemoSugs, setShowDemoSugs] = useState(true);
 
+  const demoScrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Scroll the transcript itself; scrollIntoView would move the whole page.
   useEffect(() => {
-    const timer1 = setInterval(() => {
-      setStats(prev => ({
-        projects: Math.min(prev.projects + 1, 10),
-        industries: Math.min(prev.industries + 1, 7),
-        products: Math.min(prev.products + 1, 4),
-      }));
-    }, 80);
-
-    const timer2 = setInterval(() => {
-      setQueriesDay(prev => Math.min(prev + 140, 2847));
-      setAutomations(prev => Math.min(prev + 18, 340));
-      setAccuracy(prev => Math.min(prev + 5, 98));
-    }, 50);
-
-    return () => {
-      clearInterval(timer1);
-      clearInterval(timer2);
-    };
-  }, []);
+    const el = demoScrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [demoMsgs, demoTyping]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -150,43 +162,32 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let frame = 0;
     let width = (canvas.width = canvas.parentElement?.offsetWidth || window.innerWidth);
     let height = (canvas.height = canvas.parentElement?.offsetHeight || 600);
 
     const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
+      if (!canvas?.parentElement) return;
       width = canvas.width = canvas.parentElement.offsetWidth;
       height = canvas.height = canvas.parentElement.offsetHeight;
     };
     window.addEventListener('resize', handleResize);
 
-    const particles: Array<{
-      x: number;
-      y: number;
-      r: number;
-      vx: number;
-      vy: number;
-      opacity: number;
-    }> = [];
-
-    for (let i = 0; i < 40; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 1.5 + 0.5,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        opacity: Math.random() * 0.4 + 0.1,
-      });
-    }
+    const particles = Array.from({ length: 34 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 1.4 + 0.4,
+      vx: (Math.random() - 0.5) * 0.32,
+      vy: (Math.random() - 0.5) * 0.32,
+      opacity: Math.random() * 0.35 + 0.08,
+    }));
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
       particles.forEach(p => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(124, 92, 255, ${p.opacity})`;
+        ctx.fillStyle = `rgba(139, 108, 255, ${p.opacity})`;
         ctx.fill();
 
         p.x += p.vx;
@@ -195,13 +196,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
       });
-      animationFrameId = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
     };
     draw();
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -224,12 +225,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
           mode: 'general',
         },
         {
-          onDelta: text =>
+          onDelta: delta =>
             setDemoMsgs(prev => {
               const next = [...prev];
               const last = next[next.length - 1];
               if (last?.role === 'assistant') {
-                next[next.length - 1] = { ...last, text: last.text + text };
+                next[next.length - 1] = { ...last, text: last.text + delta };
               }
               return next;
             }),
@@ -255,611 +256,405 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
   };
 
   return (
-    <div className="page-top min-h-screen">
+    <div className="page-top">
       {/* ── HERO ── */}
-      <div
-        className="relative flex min-h-[calc(100vh-var(--nav-h))] items-center overflow-hidden"
-        style={{ background: 'var(--bg)' }}
-      >
+      <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0">
-          <div className="orb orb-violet animate-orb1 -right-24 -top-24 h-[500px] w-[500px]" />
-          <div className="orb orb-cyan animate-orb2 -bottom-20 -left-20 h-[400px] w-[400px]" />
-          <div className="orb orb-mint animate-orb3 right-1/3 top-1/4 h-[300px] w-[300px]" />
+          <div className="orb orb-violet -right-40 -top-40 h-[520px] w-[520px]" />
+          <div className="orb orb-cyan -bottom-32 -left-32 h-[420px] w-[420px]" />
           <div className="grid-backdrop absolute inset-0" />
           <canvas ref={canvasRef} className="absolute inset-0" />
         </div>
 
-        <div className="container-x relative z-10 grid grid-cols-1 items-center gap-12 py-12 lg:grid-cols-2 lg:py-16">
-          {/* Left Column */}
-          <Reveal animation="fade-left">
-            <span className="pill-badge mb-6">
-              <span className="dot-live" />
-              {t('hero.badge')}
-            </span>
+        <div className="container-x relative z-10 grid grid-cols-1 items-center gap-12 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+          {/* Copy */}
+          <div>
+            <Reveal animation="fade-up">
+              <span className="pill-badge mb-5">
+                <span className="dot-live" />
+                AI-driven software &amp; digital transformation
+              </span>
+            </Reveal>
 
-            <h1 className="display-1 mb-6" style={{ color: 'var(--fg)' }}>
-              {t('hero.title_part1')}
-              <span className="grad-text">{t('hero.title_part2')}</span>
-            </h1>
+            <Reveal animation="fade-up" delay={60}>
+              <h1 className="display-1 mb-5" style={{ color: 'var(--fg)' }}>
+                Enterprise software,
+                <br />
+                built with <span className="grad-text">intelligence</span>
+              </h1>
+            </Reveal>
 
-            <p className="lede mb-8 max-w-xl">{t('hero.subtitle')}</p>
+            <Reveal animation="fade-up" delay={120}>
+              <p className="lede mb-7 max-w-lg">
+                Clarivex.AI designs and ships AI-powered applications, automation pipelines and
+                enterprise platforms — from the first architecture diagram to production.
+              </p>
+            </Reveal>
 
-            <div className="mb-12 flex flex-wrap items-center gap-4">
-              <button onClick={() => onSelectTab('contact')} className="btn btn-primary !px-7 !py-3.5 !text-[14px]">
-                {t('hero.bookConsultation')}
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button onClick={() => onSelectTab('services')} className="btn btn-ghost !px-7 !py-3.5 !text-[14px]">
-                {t('hero.exploreServices')}
-              </button>
-            </div>
-
-            {/* Key Metrics Counters */}
-            <div
-              className="flex flex-wrap items-center gap-8 border-t pt-6"
-              style={{ borderColor: 'var(--line-soft)' }}
-            >
-              {[
-                { value: stats.projects, label: t('hero.projectsDelivered') },
-                { value: stats.industries, label: t('hero.industriesServed') },
-                { value: stats.products, label: t('hero.aiProducts') },
-              ].map(m => (
-                <div key={m.label}>
-                  <div className="grad-text text-3xl font-extrabold">{m.value}+</div>
-                  <div
-                    className="mt-1 text-[10px] uppercase tracking-[1.5px]"
-                    style={{ color: 'var(--muted)' }}
-                  >
-                    {m.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          {/* Right Column: Dashboard */}
-          <Reveal animation="fade-right">
-            <div className="relative">
-              <div
-                className="animate-pulse-slow absolute -top-3 right-4 z-20 rounded-xl px-3.5 py-2"
-                style={{
-                  background: 'var(--elevated)',
-                  border: '1px solid var(--line-strong)',
-                  backdropFilter: 'blur(12px)',
-                  boxShadow: 'var(--shadow-md)',
-                }}
-              >
-                <div
-                  className="text-[10px] font-medium uppercase tracking-wider"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  {t('hero.aiAccuracy')}
-                </div>
-                <div className="grad-text text-[14px] font-bold">98.7%</div>
+            <Reveal animation="fade-up" delay={180}>
+              <div className="mb-10 flex flex-wrap items-center gap-3">
+                <button onClick={() => onSelectTab('contact')} className="btn btn-primary">
+                  Book a consultation
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button onClick={() => onSelectTab('workspace')} className="btn btn-ghost">
+                  <Sparkles className="h-4 w-4" style={{ color: 'var(--accent-2)' }} />
+                  Try the AI Workspace
+                </button>
               </div>
+            </Reveal>
 
-              <div className="card relative overflow-hidden p-6">
-                <div
-                  className="absolute left-0 right-0 top-0 h-[2px]"
-                  style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-2))' }}
-                />
+            <Reveal animation="fade-up" delay={240}>
+              <dl
+                className="grid grid-cols-2 gap-x-6 gap-y-5 border-t pt-6 sm:grid-cols-4"
+                style={{ borderColor: 'var(--line)' }}
+              >
+                {METRICS.map(m => (
+                  <div key={m.label}>
+                    <dt className="sr-only">{m.label}</dt>
+                    <dd>
+                      <span className="block text-[22px] font-bold leading-none tracking-tight" style={{ color: 'var(--fg)' }}>
+                        {m.value}
+                      </span>
+                      <span className="mt-1.5 block text-[11px] leading-tight" style={{ color: 'var(--muted)' }}>
+                        {m.label}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+          </div>
 
-                <div className="mb-5 flex items-center justify-between">
+          {/* Live demo card */}
+          <Reveal animation="fade-up" delay={140}>
+            <div className="card flex h-[460px] flex-col overflow-hidden" style={{ boxShadow: 'var(--shadow-lg)' }}>
+              <div
+                className="flex shrink-0 items-center justify-between border-b px-4 py-3"
+                style={{ borderColor: 'var(--line)', background: 'var(--surface-2)' }}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span
-                    className="text-[11px] font-bold tracking-wider"
-                    style={{ color: 'var(--fg)' }}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white"
+                    style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}
                   >
-                    CLARIVEX INTELLIGENCE DASHBOARD
+                    CX
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <div className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                  <div className="min-w-0">
+                    <div className="truncate text-[12.5px] font-semibold" style={{ color: 'var(--fg)' }}>
+                      Clarivex Assistant
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'var(--accent-3)' }}>
+                      <span className="dot-live" />
+                      Online
+                    </div>
                   </div>
                 </div>
-
-                <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
-                  {[
-                    { value: queriesDay.toLocaleString(), label: 'QUERIES/DAY' },
-                    { value: automations, label: 'AUTOMATIONS' },
-                    { value: `${accuracy}%`, label: 'ACCURACY' },
-                  ].map(s => (
-                    <div
-                      key={s.label}
-                      className="min-w-0 rounded-xl p-2 text-center sm:p-3"
-                      style={{
-                        background: 'rgba(124,92,255,0.1)',
-                        border: '1px solid var(--line)',
-                      }}
-                    >
-                      <div className="grad-text text-base font-black leading-tight break-words sm:text-lg">
-                        {s.value}
-                      </div>
-                      <div
-                        className="mt-1 text-[8px] font-semibold tracking-normal break-words sm:text-[9px] sm:tracking-wider"
-                        style={{ color: 'var(--muted)' }}
-                      >
-                        {s.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div
-                  className="mb-4 flex h-24 items-end gap-1.5 rounded-xl p-3"
-                  style={{ background: 'var(--surface-2)' }}
-                >
-                  {CHART_BARS.map((val, idx) => (
-                    <div
-                      key={idx}
-                      className="flex-1 rounded-t-sm transition-all duration-700"
-                      style={{
-                        height: `${val}%`,
-                        background:
-                          idx === 10
-                            ? 'linear-gradient(to top, var(--accent), var(--accent-2))'
-                            : 'rgba(124,92,255,0.32)',
-                      }}
-                    />
-                  ))}
-                </div>
-
-                <div
-                  className="flex items-center gap-2.5 rounded-lg px-3.5 py-2.5"
-                  style={{
-                    background: 'rgba(0,212,255,0.06)',
-                    border: '1px solid rgba(0,212,255,0.2)',
-                  }}
-                >
-                  <span className="dot-live" />
-                  <span className="text-[11.5px]" style={{ color: 'var(--accent-2-soft)' }}>
-                    AI processing 2,847 data points in real-time…
-                  </span>
-                </div>
+                <span className="chip chip-cyan shrink-0">Live</span>
               </div>
 
-              <div
-                className="absolute -bottom-3 left-4 z-20 rounded-xl px-3.5 py-2"
-                style={{
-                  background: 'var(--elevated)',
-                  border: '1px solid rgba(0,212,255,0.3)',
-                  backdropFilter: 'blur(12px)',
-                  boxShadow: 'var(--shadow-md)',
-                }}
-              >
-                <div
-                  className="text-[10px] font-medium uppercase tracking-wider"
-                  style={{ color: 'var(--muted)' }}
+              <div ref={demoScrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+                {demoMsgs.map((m, idx) => (
+                  <div
+                    key={idx}
+                    className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
+                      m.role === 'user' ? 'ml-auto' : 'mr-auto'
+                    }`}
+                    style={
+                      m.role === 'user'
+                        ? { background: 'var(--accent)', color: '#fff' }
+                        : { background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--fg-soft)' }
+                    }
+                  >
+                    {m.text || <span className="animate-caret">▍</span>}
+                  </div>
+                ))}
+                {demoTyping && demoMsgs[demoMsgs.length - 1]?.text === '' && (
+                  <div
+                    className="flex w-14 items-center gap-1 rounded-xl px-3 py-2.5"
+                    style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
+                  >
+                    {[0, 0.15, 0.3].map(d => (
+                      <span
+                        key={d}
+                        className="h-1.5 w-1.5 animate-bounce rounded-full"
+                        style={{ background: 'var(--accent-soft)', animationDelay: `${d}s` }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {showDemoSugs && (
+                <div className="flex flex-wrap gap-1.5 border-t px-3 py-2.5" style={{ borderColor: 'var(--line)' }}>
+                  {DEMO_SUGGESTIONS.map(sug => (
+                    <button
+                      key={sug}
+                      onClick={() => handleDemoSend(sug)}
+                      className="chip chip-accent cursor-pointer transition-colors hover:brightness-125"
+                    >
+                      {sug}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex shrink-0 items-center gap-2 border-t p-3" style={{ borderColor: 'var(--line)' }}>
+                <input
+                  type="text"
+                  value={demoInput}
+                  onChange={e => setDemoInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleDemoSend();
+                    }
+                  }}
+                  placeholder="Ask anything…"
+                  aria-label="Ask the Clarivex assistant"
+                  className="field !py-2 !text-[12.5px]"
+                />
+                <button
+                  onClick={() => handleDemoSend()}
+                  disabled={demoTyping || !demoInput.trim()}
+                  aria-label="Send message"
+                  className="btn btn-primary shrink-0 !p-2.5 disabled:opacity-40"
                 >
-                  Automation Rate
-                </div>
-                <div className="text-[14px] font-bold" style={{ color: 'var(--accent-2)' }}>
-                  +340%
-                </div>
+                  <Send className="h-3.5 w-3.5" />
+                </button>
               </div>
             </div>
           </Reveal>
         </div>
-      </div>
+      </section>
 
-      {/* ── TRUST BAR / MARQUEE ── */}
+      {/* ── INDUSTRY MARQUEE ── */}
       <div
-        className="marquee-mask flex items-center gap-8 overflow-hidden border-y px-6 py-4"
-        style={{ background: 'var(--surface-2)', borderColor: 'var(--line)' }}
+        className="marquee-mask flex items-center gap-6 overflow-hidden border-y py-3.5"
+        style={{ background: 'var(--bg-soft)', borderColor: 'var(--line)' }}
       >
         <span
-          className="shrink-0 text-[11px] font-semibold uppercase tracking-[2px]"
-          style={{ color: 'var(--muted)' }}
+          className="shrink-0 pl-5 text-[10.5px] font-semibold uppercase tracking-[0.16em]"
+          style={{ color: 'var(--faint)' }}
         >
-          Industries We Serve
+          Industries
         </span>
-        <div className="animate-trust flex gap-10 whitespace-nowrap">
-          {[...MARQUEE, ...MARQUEE].map((item, idx) => (
+        <div className="animate-trust flex gap-8 whitespace-nowrap">
+          {[...MARQUEE, ...MARQUEE].map((label, idx) => (
             <span
               key={idx}
-              className="flex items-center gap-2 text-[13px] font-medium tracking-wide"
-              style={{ color: 'var(--faint)' }}
+              className="flex items-center gap-2 text-[12.5px]"
+              style={{ color: 'var(--muted)' }}
             >
-              <span>{item.icon}</span>
-              {item.label}
+              <span className="h-1 w-1 rounded-full" style={{ background: 'var(--faint)' }} />
+              {label}
             </span>
           ))}
         </div>
       </div>
 
-      {/* ── SERVICES OVERVIEW ── */}
+      {/* ── SERVICES ── */}
       <section className="container-x section-y">
-        <Reveal animation="fade-up">
-          <div className="mb-14">
-            <span className="eyebrow mb-2">What We Build</span>
-            <h2 className="display-2 mb-4" style={{ color: 'var(--fg)' }}>
-              AI Services & <span className="grad-text">Software Solutions</span>
-            </h2>
-            <p className="lede max-w-xl">
-              From intelligent AI systems to enterprise-grade software — we build what modern businesses
-              need to scale.
-            </p>
-          </div>
-        </Reveal>
+        <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHeading
+            eyebrow="What we build"
+            title={<>Capabilities that <span className="grad-text">ship</span></>}
+            description="Six of our ten services, chosen because they are the ones clients ask for first."
+          />
+          <button onClick={() => onSelectTab('services')} className="btn btn-ghost shrink-0 self-start sm:self-auto">
+            All services <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {HOME_SERVICES.map((svc, i) => {
             const Icon = ICONS[svc.icon] ?? Bot;
             const isAI = svc.tag === 'AI SERVICE';
             return (
-              <Reveal key={svc.id} animation="fade-up" delay={i * 70}>
+              <Reveal key={svc.id} animation="fade-up" delay={i * 60}>
                 <button
                   type="button"
                   onClick={() => onSelectTab('services')}
-                  className="card card-hover group h-full w-full cursor-pointer p-7 text-left"
+                  className="card card-hover group flex h-full w-full cursor-pointer flex-col p-6 text-left"
                 >
-                  <div className="mb-4 flex items-center justify-between">
+                  <div className="mb-4 flex items-start justify-between gap-3">
                     <span
-                      className="text-[11px] font-bold tracking-widest"
-                      style={{ color: 'var(--accent)' }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105"
+                      style={{
+                        background: isAI ? 'var(--tint-accent)' : 'var(--tint-cyan)',
+                        color: isAI ? 'var(--accent-soft)' : 'var(--accent-2-soft)',
+                      }}
                     >
-                      {svc.num}
+                      <Icon className="h-[18px] w-[18px]" />
                     </span>
                     <span className={isAI ? 'chip chip-accent' : 'chip chip-cyan'}>
-                      {isAI ? 'AI SERVICE' : 'SOFTWARE'}
+                      {isAI ? 'AI' : 'Software'}
                     </span>
                   </div>
-                  <div
-                    className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110"
-                    style={{
-                      background: isAI ? 'rgba(124,92,255,0.12)' : 'rgba(0,212,255,0.1)',
-                      color: isAI ? 'var(--accent-soft)' : 'var(--accent-2-soft)',
-                    }}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mb-2 text-[17px] font-bold" style={{ color: 'var(--fg)' }}>
+
+                  <h3 className="mb-1.5 text-[15px] font-semibold" style={{ color: 'var(--fg)' }}>
                     {svc.name}
                   </h3>
-                  <p className="text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+                  <p className="flex-1 text-[12.5px] leading-relaxed" style={{ color: 'var(--muted)' }}>
                     {svc.desc}
                   </p>
+
+                  <span
+                    className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium transition-transform duration-300 group-hover:translate-x-0.5"
+                    style={{ color: 'var(--accent-2)' }}
+                  >
+                    View details <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </button>
               </Reveal>
             );
           })}
         </div>
-
-        <Reveal animation="fade-up" delay={120}>
-          <div className="mt-10">
-            <button onClick={() => onSelectTab('services')} className="btn btn-ghost">
-              See all ten services <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </Reveal>
       </section>
 
-      {/* ── LIVE AI EXPERIENCE ── */}
-      <section
-        className="relative overflow-hidden border-y py-24"
-        style={{ background: 'var(--surface-2)', borderColor: 'var(--line)' }}
-      >
-        <div className="container-x relative z-10">
-          <Reveal animation="fade-up">
-            <div className="mb-12">
-              <span className="eyebrow mb-2">Live AI Experience</span>
-              <h2 className="display-2 mb-4" style={{ color: 'var(--fg)' }}>
-                See Our <span className="grad-text">AI In Action</span>
-              </h2>
-              <p className="lede max-w-xl">
-                This chat is wired to the same assistant that powers the AI Workspace — ask it about
-                our services, or anything else.
-              </p>
-            </div>
-          </Reveal>
+      {/* ── PROCESS ── */}
+      <section className="border-y" style={{ background: 'var(--bg-soft)', borderColor: 'var(--line)' }}>
+        <div className="container-x section-y">
+          <SectionHeading
+            eyebrow="How we work"
+            title={<>Seven steps, <span className="grad-text">no surprises</span></>}
+            description="Every engagement follows the same path. You always know which step you are on and what comes next."
+          />
 
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-            {/* Demo Chat */}
-            <Reveal animation="fade-left">
-              <div className="card flex h-[440px] flex-col overflow-hidden">
-                <div
-                  className="flex items-center gap-3 border-b p-4"
-                  style={{ background: 'rgba(124,92,255,0.08)', borderColor: 'var(--line)' }}
-                >
-                  <div
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
-                    style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}
-                  >
-                    CX
-                  </div>
-                  <div>
-                    <div className="text-[13px] font-bold" style={{ color: 'var(--fg)' }}>
-                      Clarivex AI Assistant
-                    </div>
-                    <div className="text-[10px]" style={{ color: 'var(--accent-2)' }}>
-                      ● Online
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex-1 space-y-3 overflow-y-auto p-4">
-                  {demoMsgs.map((m, idx) => (
-                    <div
-                      key={idx}
-                      className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-[12px] leading-relaxed ${
-                        m.role === 'user' ? 'ml-auto' : 'mr-auto'
-                      }`}
-                      style={
-                        m.role === 'user'
-                          ? { background: 'var(--accent)', color: '#fff' }
-                          : {
-                              background: 'rgba(124,92,255,0.1)',
-                              border: '1px solid var(--line)',
-                              color: 'var(--fg-soft)',
-                            }
-                      }
-                    >
-                      {m.text}
-                    </div>
-                  ))}
-                  {demoTyping && (
-                    <div
-                      className="flex w-16 items-center gap-1 rounded-xl px-3.5 py-2"
-                      style={{
-                        background: 'rgba(124,92,255,0.1)',
-                        border: '1px solid var(--line)',
-                      }}
-                    >
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full" style={{ background: 'var(--accent-soft)' }} />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0.2s]" style={{ background: 'var(--accent-soft)' }} />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0.4s]" style={{ background: 'var(--accent-soft)' }} />
-                    </div>
-                  )}
-                </div>
-
-                {showDemoSugs && (
-                  <div
-                    className="flex flex-wrap gap-2 border-t p-2.5"
-                    style={{ borderColor: 'var(--line-soft)' }}
-                  >
-                    {['What services do you offer?', 'What are your pricing tiers?', 'Are you hiring?'].map(sug => (
-                      <button
-                        key={sug}
-                        onClick={() => handleDemoSend(sug)}
-                        className="chip chip-accent cursor-pointer transition-colors"
-                      >
-                        {sug}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div
-                  className="flex items-center gap-2 border-t p-3"
-                  style={{ borderColor: 'var(--line)' }}
-                >
-                  <input
-                    type="text"
-                    value={demoInput}
-                    onChange={e => setDemoInput(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleDemoSend()}
-                    placeholder="Ask anything about our AI…"
-                    className="field !py-2 !text-[12px]"
-                  />
-                  <button
-                    onClick={() => handleDemoSend()}
-                    disabled={demoTyping}
-                    aria-label="Send message"
-                    className="btn btn-primary !p-2.5 disabled:opacity-50"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Performance Cards */}
-            <Reveal animation="fade-right">
-              <div className="space-y-6">
-                <div className="card p-6">
-                  <div className="mb-4 flex items-center justify-between">
+          <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS.map((step, idx) => (
+              <Reveal key={step.num} animation="fade-up" delay={idx * 45}>
+                <div className="card-flat h-full p-5">
+                  <div className="mb-3 flex items-center gap-2.5">
                     <span
-                      className="text-[12px] font-bold tracking-wider"
-                      style={{ color: 'var(--fg)' }}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-bold"
+                      style={{ background: 'var(--tint-accent)', color: 'var(--accent-soft)' }}
                     >
-                      REAL-TIME AI PERFORMANCE
+                      {step.num}
                     </span>
-                    <span className="chip chip-cyan">LIVE</span>
-                  </div>
-
-                  <div className="mb-5 flex h-16 items-end gap-1.5">
-                    {PERF_BARS.map((v, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-t-sm transition-all duration-500"
-                        style={{
-                          height: `${v}%`,
-                          background:
-                            i >= 9
-                              ? 'linear-gradient(to top, var(--accent), var(--accent-2))'
-                              : 'rgba(124,92,255,0.3)',
-                        }}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {[
-                      { value: '98.7%', label: 'AI ACCURACY' },
-                      { value: '1.2s', label: 'AVG RESPONSE' },
-                      { value: '2.8K', label: 'QUERIES/DAY' },
-                      { value: '340%', label: 'AUTOMATION GAIN' },
-                    ].map(s => (
-                      <div
-                        key={s.label}
-                        className="min-w-0 rounded-xl p-2 text-center sm:p-3"
-                        style={{ background: 'rgba(124,92,255,0.1)' }}
-                      >
-                        <div className="grad-text text-base font-bold leading-tight break-words sm:text-lg">
-                          {s.value}
-                        </div>
-                        <div
-                          className="mt-1 text-[8px] font-semibold break-words sm:text-[9px]"
-                          style={{ color: 'var(--muted)' }}
-                        >
-                          {s.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="card p-6">
-                  <div className="mb-4 flex items-center justify-between">
-                    <span
-                      className="text-[12px] font-bold tracking-wider"
-                      style={{ color: 'var(--fg)' }}
-                    >
-                      WORKFLOW AUTOMATION STATUS
-                    </span>
-                    <span className="chip chip-accent">ACTIVE</span>
-                  </div>
-
-                  <div className="space-y-4">
-                    {WORKFLOWS.map(w => (
-                      <div key={w.label}>
-                        <div className="mb-1.5 flex justify-between text-[12px]">
-                          <span style={{ color: 'var(--muted)' }}>{w.label}</span>
-                          <span className="font-semibold" style={{ color: 'var(--accent-3)' }}>
-                            ✓ Running
-                          </span>
-                        </div>
-                        <div
-                          className="h-1.5 overflow-hidden rounded-full"
-                          style={{ background: 'var(--line-soft)' }}
-                        >
-                          <div
-                            className="h-full rounded-full"
-                            style={{
-                              width: `${w.pct}%`,
-                              background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ── DEVELOPMENT PROCESS ── */}
-      <section className="container-x section-y">
-        <Reveal animation="fade-up">
-          <div className="mb-14">
-            <span className="eyebrow mb-2">How We Work</span>
-            <h2 className="display-2 mb-4" style={{ color: 'var(--fg)' }}>
-              Our <span className="grad-text">Development Process</span>
-            </h2>
-            <p className="lede max-w-xl">
-              A battle-tested agile methodology turning complex enterprise challenges into deployed
-              intelligent systems.
-            </p>
-          </div>
-        </Reveal>
-
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-7">
-          {PROCESS.map((step, idx) => (
-            <Reveal key={step.num} animation="fade-up" delay={idx * 50}>
-              <div className="card-flat flex h-full flex-col items-center p-5 text-center">
-                <div
-                  className="mb-3 flex h-12 w-12 items-center justify-center rounded-full text-[15px] font-extrabold"
-                  style={{
-                    background: 'var(--surface)',
-                    border: '1px solid var(--line-strong)',
-                    color: 'var(--accent)',
-                  }}
-                >
-                  {step.num}
-                </div>
-                <h4 className="mb-1.5 text-[13px] font-bold" style={{ color: 'var(--fg)' }}>
-                  {step.title}
-                </h4>
-                <p className="text-[11px] leading-snug" style={{ color: 'var(--muted)' }}>
-                  {step.desc}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ── WHY ENTERPRISES CHOOSE US ── */}
-      <section
-        className="border-t py-24"
-        style={{ background: 'var(--surface-2)', borderColor: 'var(--line)' }}
-      >
-        <div className="container-x">
-          <Reveal animation="fade-up">
-            <div className="mb-14">
-              <span className="eyebrow mb-2">Why Clarivex.AI</span>
-              <h2 className="display-2 mb-4" style={{ color: 'var(--fg)' }}>
-                Why Enterprises <span className="grad-text">Choose Us</span>
-              </h2>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {WHY_US.map((why, i) => {
-              const Icon = why.icon;
-              return (
-                <Reveal key={why.title} animation="fade-up" delay={i * 70}>
-                  <div className="card card-hover h-full p-7">
-                    <div
-                      className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl"
-                      style={{
-                        background: 'rgba(124,92,255,0.14)',
-                        border: '1px solid var(--line-strong)',
-                        color: 'var(--accent-soft)',
-                      }}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mb-2 text-[16px] font-bold" style={{ color: 'var(--fg)' }}>
-                      {why.title}
+                    <h3 className="text-[13.5px] font-semibold" style={{ color: 'var(--fg)' }}>
+                      {step.title}
                     </h3>
-                    <p className="text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
-                      {why.desc}
-                    </p>
                   </div>
-                </Reveal>
-              );
-            })}
-          </div>
+                  <p className="text-[12px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+                    {step.desc}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
 
-          <Reveal animation="scale" delay={120}>
-            <div
-              className="mt-16 rounded-3xl p-8 text-center sm:p-12"
-              style={{
-                background: 'linear-gradient(120deg, rgba(124,92,255,0.16), rgba(0,212,255,0.12))',
-                border: '1px solid var(--line-strong)',
-              }}
-            >
-              <h3 className="display-3 mb-3" style={{ color: 'var(--fg)' }}>
-                Ready to build with AI?
-              </h3>
-              <p className="mx-auto mb-6 max-w-lg text-[14px]" style={{ color: 'var(--muted)' }}>
-                Book a free consultation and we will scope your first production system.
+            <Reveal animation="fade-up" delay={315}>
+              <button
+                onClick={() => onSelectTab('contact')}
+                className="card-flat flex h-full w-full cursor-pointer flex-col justify-center p-5 text-left"
+                style={{ borderColor: 'var(--line-accent)', background: 'var(--tint-accent)' }}
+              >
+                <span className="mb-1.5 flex items-center gap-1.5 text-[13.5px] font-semibold" style={{ color: 'var(--accent-soft)' }}>
+                  Start step 01 <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+                <span className="text-[12px] leading-relaxed" style={{ color: 'var(--fg-soft)' }}>
+                  Book a discovery call and we will scope the first sprint.
+                </span>
+              </button>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ── WHY US ── */}
+      <section className="container-x section-y">
+        <SectionHeading
+          eyebrow="Why Clarivex"
+          title={<>What makes us <span className="grad-text">different</span></>}
+          description="Six things that show up in every project we run, not just in the pitch deck."
+        />
+
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {WHY_US.map((why, i) => {
+            const Icon = why.icon;
+            return (
+              <Reveal key={why.title} animation="fade-up" delay={i * 55}>
+                <div className="card card-hover h-full p-6">
+                  <span
+                    className="mb-4 flex h-9 w-9 items-center justify-center rounded-lg"
+                    style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--accent-soft)' }}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <h3 className="mb-1.5 text-[14.5px] font-semibold" style={{ color: 'var(--fg)' }}>
+                    {why.title}
+                  </h3>
+                  <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+                    {why.desc}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section className="border-y" style={{ background: 'var(--bg-soft)', borderColor: 'var(--line)' }}>
+        <div className="container-x section-y">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <SectionHeading
+                eyebrow="FAQ"
+                title={<>Common <span className="grad-text">questions</span></>}
+                description="If yours is not here, the assistant in the corner will answer it."
+              />
+              <button onClick={() => onSelectTab('pricing')} className="btn btn-ghost mt-6">
+                See engagement models <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="lg:col-span-8">
+              <Reveal animation="fade-up">
+                <Accordion items={FAQ} />
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="container-x section-y">
+        <Reveal animation="scale">
+          <div
+            className="relative overflow-hidden rounded-2xl p-8 text-center sm:p-14"
+            style={{ background: 'var(--surface)', border: '1px solid var(--line-accent)' }}
+          >
+            <div className="pointer-events-none absolute inset-0">
+              <div className="orb orb-violet -right-24 -top-24 h-[320px] w-[320px]" />
+            </div>
+            <div className="relative z-10">
+              <h2 className="display-2 mb-3" style={{ color: 'var(--fg)' }}>
+                Ready to build something <span className="grad-text">intelligent</span>?
+              </h2>
+              <p className="mx-auto mb-7 max-w-md text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+                Book a free consultation. We will scope your first production system and tell you
+                honestly whether it is worth building.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <button onClick={() => onSelectTab('contact')} className="btn btn-primary">
-                  Book Consultation <ArrowRight className="h-4 w-4" />
+                  Book a consultation <ArrowRight className="h-4 w-4" />
                 </button>
                 <button onClick={() => onSelectTab('workspace')} className="btn btn-ghost">
-                  Try the AI Workspace
+                  <Terminal className="h-4 w-4" />
+                  Open the AI Workspace
                 </button>
               </div>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11.5px]" style={{ color: 'var(--faint)' }}>
+                {['No obligation', 'Written scope in 48 hours', 'You own the code'].map(item => (
+                  <span key={item} className="flex items-center gap-1.5">
+                    <Check className="h-3 w-3" style={{ color: 'var(--accent-3)' }} />
+                    {item}
+                  </span>
+                ))}
+              </div>
             </div>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </section>
     </div>
   );

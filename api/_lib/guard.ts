@@ -1,7 +1,7 @@
 /**
- * Out-of-domain guard for the Clarivex-1 fallback.
+ * Out-of-domain guard for the Clarivex.ai fallback.
  *
- * Clarivex-1 is a 5.4M-parameter model trained on a small curated corpus. It
+ * Clarivex.ai is a 5.4M-parameter model trained on a small curated corpus. It
  * reproduces memorised answers and produces unrelated text for anything else,
  * so the fallback must only run when the question is plausibly on-brand.
  * Otherwise we return an honest message instead of confident nonsense.

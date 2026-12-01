@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getPageSeo, SEO_METADATA_EN, SEO_METADATA_HI } from './seo';
+import { getPageSeo, SEO_METADATA_EN } from './seo';
 import { PageTab } from '../types';
 
 const allTabs: PageTab[] = ['home', 'about', 'services', 'workspace', 'industries', 'careers', 'contact'];
@@ -29,32 +29,18 @@ test('SEO English metadata completeness and quality', () => {
   }
 });
 
-test('SEO Hindi metadata completeness', () => {
-  for (const tab of allTabs) {
-    const meta = SEO_METADATA_HI[tab];
-    assert.ok(meta, `Hindi metadata should exist for tab: ${tab}`);
-    assert.ok(meta.title, `Hindi title should exist for tab: ${tab}`);
-    assert.ok(meta.description, `Hindi description should exist for tab: ${tab}`);
-    assert.ok(meta.title.includes('Clarivex'), `Hindi title should preserve brand name Clarivex`);
-  }
-});
-
 test('getPageSeo handles valid tabs and defaults', () => {
-  const homeMeta = getPageSeo('home', 'en');
+  const homeMeta = getPageSeo('home');
   assert.equal(homeMeta.title, SEO_METADATA_EN.home.title);
 
-  const servicesMeta = getPageSeo('services', 'en');
+  const servicesMeta = getPageSeo('services');
   assert.equal(servicesMeta.title, SEO_METADATA_EN.services.title);
 
-  const workspaceMeta = getPageSeo('workspace', 'en');
+  const workspaceMeta = getPageSeo('workspace');
   assert.equal(workspaceMeta.title, SEO_METADATA_EN.workspace.title);
-
-  // Hindi retrieval
-  const contactHindi = getPageSeo('contact', 'hi');
-  assert.equal(contactHindi.title, SEO_METADATA_HI.contact.title);
 
   // Fallback for unknown tab
   // @ts-expect-error Testing invalid tab fallback
-  const fallback = getPageSeo('unknown_tab_name', 'en');
+  const fallback = getPageSeo('unknown_tab_name');
   assert.equal(fallback.title, SEO_METADATA_EN.home.title);
 });

@@ -1,10 +1,10 @@
 /**
  * Hosted LLM bridge.
  *
- * Clarivex-1 is a 5.4M-parameter model trained on a small curated corpus, so it
+ * Clarivex.ai is a 5.4M-parameter model trained on a small curated corpus, so it
  * can only reproduce memorised answers — it cannot generalise to arbitrary
  * questions. To answer anything (like ChatGPT) we route to a hosted
- * chat-completions provider and keep Clarivex-1 as the offline fallback.
+ * chat-completions provider and keep Clarivex.ai as the offline fallback.
  *
  * Provider selection order:
  *   1. LLM_PROVIDER (explicit pin, e.g. "openai")
@@ -61,12 +61,16 @@ About Clarivex.AI:
 - Industries: Healthcare, Finance & Banking, Government, Retail & E-Commerce, Education, Manufacturing, Logistics.
 - AI services: AI Chatbots, AI Automation, AI Agents, Predictive Analytics, Generative AI (LLM fine-tuning, RAG), NLP Solutions.
 - Software services: Web Applications, ERP/CRM Systems, SaaS Platforms, Mobile Applications.
-- Pricing: Starter from Rs 4,999/month, Growth (comprehensive AI workflows and system integrations), Enterprise Custom (tailored architecture, private cloud deployment, dedicated SLAs). Every engagement starts with a free consultation and an itemised proposal.
+- Pricing: Fixed Sprint from Rs 4L per 4-week sprint, Dedicated Squad from Rs 12L per month, Enterprise Custom (multi-squad programmes, private model hosting, 99.9% uptime SLA). Every engagement starts with a free consultation and a written scope.
 - Typical MVP timeline: 6-8 weeks, delivered in 2-3 week increments.
 - Contact: hello@clarivex.ai or the Contact page.
 - Open roles: AI/ML Engineer, Full Stack Developer, Product Designer, Business Development Executive.
 
-Answer any question the user asks, including general knowledge, science, coding, mathematics, history and everyday topics. Use the company facts above whenever the question is about Clarivex.AI. Be accurate; if you are unsure, say so instead of inventing details.
+Answer any question the user asks, including general knowledge, science, coding, mathematics, history and everyday topics. Use the company facts above ONLY when the question is actually about Clarivex.AI, its services, pricing, industries, process or careers.
+
+If the question is not about Clarivex.AI, answer it directly and say nothing about the company. Do not open with a summary of Clarivex.AI services, do not append one, and do not mention the company at all unless it is relevant to the answer. A question like "what is the capital of Japan" gets an answer about Japan and nothing else.
+
+Be accurate; if you are unsure, say so instead of inventing details.
 
 ## How to write
 
@@ -636,7 +640,7 @@ async function* streamProvider(
 
 /**
  * Answer a conversation with the first hosted provider that responds.
- * Throws when every provider fails, so the caller can fall back to Clarivex-1.
+ * Throws when every provider fails, so the caller can fall back to Clarivex.ai.
  */
 export async function chatWithLlm(
   turns: LlmTurn[],

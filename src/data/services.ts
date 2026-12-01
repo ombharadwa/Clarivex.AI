@@ -18,7 +18,7 @@ export const AI_SERVICES: ServiceItem[] = [
         'Admin console for knowledge ingestion and answer review',
         'Analytics on deflection rate, containment, and CSAT',
       ],
-      stack: ['React', 'TypeScript', 'Node.js', 'Vector search', 'Clarivex-1 runtime'],
+      stack: ['React', 'TypeScript', 'Node.js', 'Vector search', 'Clarivex.ai runtime'],
       timeline: '4–8 weeks to production',
       outcomes: [
         { label: 'Support deflection', value: 'up to 68%' },
@@ -114,7 +114,7 @@ export const AI_SERVICES: ServiceItem[] = [
     icon: 'Sparkles',
     detail: {
       overview:
-        'We train and fine-tune models on your corpus so output matches your voice, terminology, and format. Where a smaller in-house model is enough, we use one — Clarivex-1 runs entirely on your infrastructure with no external API calls.',
+        'We train and fine-tune models on your corpus so output matches your voice, terminology, and format. Where a smaller in-house model is enough, we use one — Clarivex.ai runs entirely on your infrastructure with no external API calls.',
       deliverables: [
         'Corpus preparation, cleaning, and deduplication',
         'Fine-tuning or from-scratch training run',
@@ -127,7 +127,7 @@ export const AI_SERVICES: ServiceItem[] = [
       outcomes: [
         { label: 'Hosting', value: 'self-hosted' },
         { label: 'External APIs', value: 'zero' },
-        { label: 'Model size', value: '6.1M params (Clarivex-1)' },
+        { label: 'Model size', value: '6.1M params (Clarivex.ai)' },
       ],
     },
   },

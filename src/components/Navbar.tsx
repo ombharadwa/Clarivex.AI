@@ -1,21 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { PageTab } from '../types';
 import { useTheme } from '../context/ThemeContext';
-import { useLanguage } from '../context/LanguageContext';
-import { Menu, X, Sun, Moon, Sparkles, ArrowRight, Languages } from 'lucide-react';
+import { Menu, X, Sun, Moon, Sparkles, ArrowRight, Search, Command } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: PageTab;
   onSelectTab: (tab: PageTab) => void;
+  onOpenPalette: () => void;
 }
 
-const NAV_TABS: PageTab[] = ['home', 'about', 'services', 'workspace', 'industries', 'careers', 'contact'];
+const PRIMARY_TABS: PageTab[] = ['home', 'services', 'industries', 'pricing', 'careers', 'contact'];
 
-export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
+const LABELS: Record<PageTab, string> = {
+  home: 'Home',
+  about: 'About',
+  services: 'Services',
+  industries: 'Industries',
+  pricing: 'Pricing',
+  careers: 'Careers',
+  contact: 'Contact',
+  workspace: 'AI Workspace',
+};
+
+export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab, onOpenPalette }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { isDark, toggleTheme } = useTheme();
-  const { language, toggleLanguage, setLanguage, t } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -23,6 +33,29 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Close the drawer when the viewport grows past the mobile breakpoint,
+  // otherwise it stays mounted and covers the desktop layout.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => mq.matches && setMobileMenuOpen(false);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [mobileMenuOpen]);
 
   const handleNav = (tab: PageTab) => {
     onSelectTab(tab);
@@ -32,246 +65,203 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
 
   return (
     <>
-      <nav
-        className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between gap-2 px-4 transition-all duration-300 sm:px-5 md:px-10"
+      <header
+        className="fixed left-0 right-0 top-0 z-50 transition-colors duration-300"
         style={{
           height: 'var(--nav-h)',
-          background: scrolled ? 'var(--elevated)' : 'transparent',
-          borderBottom: `1px solid ${scrolled ? 'var(--line)' : 'transparent'}`,
-          backdropFilter: scrolled ? 'blur(20px) saturate(160%)' : 'none',
-          WebkitBackdropFilter: scrolled ? 'blur(20px) saturate(160%)' : 'none',
+          background: scrolled || mobileMenuOpen ? 'var(--elevated)' : 'transparent',
+          borderBottom: `1px solid ${scrolled || mobileMenuOpen ? 'var(--line)' : 'transparent'}`,
+          backdropFilter: scrolled || mobileMenuOpen ? 'blur(16px) saturate(160%)' : 'none',
+          WebkitBackdropFilter: scrolled || mobileMenuOpen ? 'blur(16px) saturate(160%)' : 'none',
         }}
       >
-        {/* Brand Logo */}
-        <button
-          onClick={() => handleNav('home')}
-          className="group flex cursor-pointer items-center gap-2.5 text-left focus:outline-none"
-          aria-label="Clarivex.AI home"
-        >
-          <div
-            className="flex h-9 w-9 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-105"
-            style={{
-              background: 'rgba(124,92,255,0.14)',
-              border: '1px solid var(--line-strong)',
-            }}
+        <div className="container-x flex h-full items-center justify-between gap-3">
+          {/* Brand */}
+          <button
+            onClick={() => handleNav('home')}
+            className="group flex shrink-0 cursor-pointer items-center gap-2.5 focus:outline-none"
+            aria-label="Clarivex.AI home"
           >
-            <svg viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]">
-              <defs>
-                <linearGradient id="navGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="var(--accent)" />
-                  <stop offset="100%" stopColor="var(--accent-2)" />
-                </linearGradient>
-              </defs>
-              <line x1="5" y1="5" x2="19" y2="19" stroke="url(#navGrad)" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="19" y1="5" x2="5" y2="19" stroke="url(#navGrad)" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="12" cy="12" r="3" fill="url(#navGrad)" />
-            </svg>
-          </div>
-          <span className="text-[15px] font-extrabold tracking-[0.5px] sm:text-[16px] sm:tracking-[1px]" style={{ color: 'var(--fg)' }}>
-            CLARIVEX<span className="grad-text">.AI</span>
-          </span>
-        </button>
+            <span
+              className="flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-105"
+              style={{ background: 'var(--tint-accent)', border: '1px solid var(--line-accent)' }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                <defs>
+                  <linearGradient id="navGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="var(--accent-soft)" />
+                    <stop offset="100%" stopColor="var(--accent-2)" />
+                  </linearGradient>
+                </defs>
+                <line x1="5" y1="5" x2="19" y2="19" stroke="url(#navGrad)" strokeWidth="2.5" strokeLinecap="round" />
+                <line x1="19" y1="5" x2="5" y2="19" stroke="url(#navGrad)" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="12" cy="12" r="2.6" fill="url(#navGrad)" />
+              </svg>
+            </span>
+            <span
+              className="text-[15px] font-bold tracking-tight"
+              style={{ color: 'var(--fg)' }}
+            >
+              Clarivex<span style={{ color: 'var(--accent-soft)' }}>.AI</span>
+            </span>
+          </button>
 
-        {/* Desktop Links */}
-        <div className="hidden min-w-0 items-center gap-6 lg:flex xl:gap-7">
-          {NAV_TABS.map(tab => {
-            const label = tab === 'workspace' ? t('nav.workspace') : t(`nav.${tab}`);
-            const isActive = currentTab === tab;
-            const isWorkspace = tab === 'workspace';
-            return (
-              <button
-                key={tab}
-                onClick={() => handleNav(tab)}
-                className={`relative cursor-pointer whitespace-nowrap py-1 text-[13px] font-medium tracking-wide transition-colors ${
-                  isWorkspace ? 'flex items-center gap-1.5 font-semibold' : ''
-                }`}
-                style={{
-                  color: isWorkspace
-                    ? 'var(--accent-2)'
-                    : isActive
-                      ? 'var(--fg)'
-                      : 'var(--muted)',
-                }}
-                onMouseEnter={e => {
-                  if (!isActive && !isWorkspace) e.currentTarget.style.color = 'var(--fg)';
-                }}
-                onMouseLeave={e => {
-                  if (!isActive && !isWorkspace) e.currentTarget.style.color = 'var(--muted)';
-                }}
+          {/* Desktop links */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+            {PRIMARY_TABS.map(tab => {
+              const isActive = currentTab === tab;
+              return (
+                <button
+                  key={tab}
+                  onClick={() => handleNav(tab)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="relative cursor-pointer rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors"
+                  style={{
+                    color: isActive ? 'var(--fg)' : 'var(--muted)',
+                    background: isActive ? 'var(--surface-2)' : 'transparent',
+                  }}
+                  onMouseEnter={e => {
+                    if (!isActive) e.currentTarget.style.color = 'var(--fg)';
+                  }}
+                  onMouseLeave={e => {
+                    if (!isActive) e.currentTarget.style.color = 'var(--muted)';
+                  }}
+                >
+                  {LABELS[tab]}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Desktop controls */}
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            <button
+              onClick={onOpenPalette}
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] transition-colors"
+              style={{
+                background: 'var(--surface-2)',
+                border: '1px solid var(--line)',
+                color: 'var(--muted)',
+              }}
+              aria-label="Search pages"
+              title="Search pages (Ctrl+K)"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd
+                className="hidden items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold xl:flex"
+                style={{ background: 'var(--surface-3)', color: 'var(--faint)' }}
               >
-                {isWorkspace && <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent-2)' }} />}
-                {label}
-                {isActive && (
-                  <span
-                    className="absolute bottom-0 left-0 h-[2px] w-full rounded-full"
-                    style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-2))' }}
-                  />
-                )}
-              </button>
-            );
-          })}
+                <Command className="h-2.5 w-2.5" />K
+              </kbd>
+            </button>
+
+            <button
+              onClick={toggleTheme}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
+              style={{
+                background: 'var(--surface-2)',
+                border: '1px solid var(--line)',
+                color: 'var(--muted)',
+              }}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              onClick={() => handleNav('workspace')}
+              className="btn btn-primary !px-3.5 !py-2 !text-[13px]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              AI Workspace
+            </button>
+          </div>
+
+          {/* Mobile controls */}
+          <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+            <button
+              onClick={onOpenPalette}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg"
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--muted)' }}
+              aria-label="Search pages"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <button
+              onClick={toggleTheme}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg"
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--muted)' }}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(v => !v)}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg"
+              style={{ color: 'var(--fg)' }}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
+      </header>
 
-        {/* Right Controls */}
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
-          <button
-            onClick={toggleLanguage}
-            id="desktop-language-toggle"
-            className="group flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-all"
-            style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
-            title={t('nav.switchLang')}
-            aria-label={t('nav.switchLang')}
-          >
-            <Languages
-              className="h-3.5 w-3.5 transition-transform group-hover:scale-110"
-              style={{ color: 'var(--accent-2)' }}
-            />
-            <span style={{ color: language === 'en' ? 'var(--fg)' : 'var(--muted)', fontWeight: language === 'en' ? 700 : 500 }}>
-              EN
-            </span>
-            <span style={{ color: 'var(--faint)' }}>/</span>
-            <span style={{ color: language === 'hi' ? 'var(--accent-2)' : 'var(--muted)', fontWeight: language === 'hi' ? 700 : 500 }}>
-              हिन्दी
-            </span>
-          </button>
-
-          <button
-            onClick={toggleTheme}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-all"
-            style={{
-              background: 'var(--surface-2)',
-              border: '1px solid var(--line)',
-              color: 'var(--muted)',
-            }}
-            title="Toggle theme"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-
-          <button onClick={() => handleNav('contact')} className="btn btn-primary !px-4 !py-2 !text-[13px]">
-            {t('nav.bookConsultation')}
-          </button>
-        </div>
-
-        {/* Mobile controls */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
-          <button
-            onClick={toggleLanguage}
-            id="mobile-language-toggle"
-            className="hidden cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold min-[380px]:flex"
-            style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
-            aria-label={t('nav.switchLang')}
-            title={t('nav.switchLang')}
-          >
-            <Languages className="h-3.5 w-3.5" style={{ color: 'var(--accent-2)' }} />
-            <span style={{ color: language === 'en' ? 'var(--fg)' : 'var(--muted)' }}>EN</span>
-            <span style={{ color: 'var(--faint)' }}>|</span>
-            <span style={{ color: language === 'hi' ? 'var(--accent-2)' : 'var(--muted)' }}>हि</span>
-          </button>
-
-          <button
-            onClick={toggleTheme}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
-            style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--muted)' }}
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="cursor-pointer p-2"
-            style={{ color: 'var(--fg)' }}
-            aria-label="Toggle Menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed left-0 right-0 z-40 flex flex-col gap-3 p-6 lg:hidden"
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+          className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto lg:hidden"
           style={{
             top: 'var(--nav-h)',
             background: 'var(--elevated)',
-            borderBottom: '1px solid var(--line)',
-            backdropFilter: 'blur(24px) saturate(160%)',
-            WebkitBackdropFilter: 'blur(24px) saturate(160%)',
-            boxShadow: 'var(--shadow-lg)',
+            borderTop: '1px solid var(--line)',
           }}
         >
-          {(['home', 'about', 'services', 'industries', 'careers', 'contact'] as PageTab[]).map(tab => (
+          <nav className="container-x flex flex-col py-2" aria-label="Mobile">
+            {(['home', 'about', 'services', 'industries', 'pricing', 'careers', 'contact'] as PageTab[]).map(tab => {
+              const isActive = currentTab === tab;
+              return (
+                <button
+                  key={tab}
+                  onClick={() => handleNav(tab)}
+                  className="flex cursor-pointer items-center justify-between border-b py-3.5 text-left text-[15px] transition-colors"
+                  style={{
+                    borderColor: 'var(--line-soft)',
+                    color: isActive ? 'var(--fg)' : 'var(--muted)',
+                    fontWeight: isActive ? 600 : 400,
+                  }}
+                >
+                  {LABELS[tab]}
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--accent-2)' }} />}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="container-x mt-auto flex flex-col gap-2.5 pb-8 pt-4">
             <button
-              key={tab}
-              onClick={() => handleNav(tab)}
-              className="cursor-pointer border-b py-2.5 text-left text-[15px] transition-colors"
-              style={{
-                borderColor: 'var(--line-soft)',
-                color: currentTab === tab ? 'var(--fg)' : 'var(--muted)',
-                fontWeight: currentTab === tab ? 600 : 400,
-              }}
+              onClick={() => handleNav('workspace')}
+              className="btn btn-primary w-full !py-3 !text-[14px]"
             >
-              {t(`nav.${tab}`)}
-            </button>
-          ))}
-          <button
-            onClick={() => handleNav('workspace')}
-            className="flex cursor-pointer items-center justify-between border-b py-2.5 text-left text-[15px] font-semibold"
-            style={{ borderColor: 'var(--line-soft)', color: 'var(--accent-2)' }}
-          >
-            <span className="flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
-              {t('nav.workspace')}
-            </span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-
-          <div
-            className="flex items-center justify-between border-t py-2 text-[14px]"
-            style={{ borderColor: 'var(--line-soft)', color: 'var(--muted)' }}
-          >
-            <span className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--fg)' }}>
-              <Languages className="h-4 w-4" style={{ color: 'var(--accent-2)' }} />
-              {t('nav.language')}:
-            </span>
-            <div
-              className="flex items-center gap-1.5 rounded-lg p-1"
-              style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
+              Open AI Workspace
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => handleNav('contact')}
+              className="btn btn-ghost w-full !py-3 !text-[14px]"
             >
-              <button
-                onClick={() => setLanguage('en')}
-                className="cursor-pointer rounded px-2.5 py-1 text-xs font-semibold transition-all"
-                style={
-                  language === 'en'
-                    ? { background: 'var(--accent)', color: '#fff' }
-                    : { color: 'var(--muted)' }
-                }
-              >
-                English
-              </button>
-              <button
-                onClick={() => setLanguage('hi')}
-                className="cursor-pointer rounded px-2.5 py-1 text-xs font-semibold transition-all"
-                style={
-                  language === 'hi'
-                    ? { background: 'var(--accent)', color: '#fff' }
-                    : { color: 'var(--muted)' }
-                }
-              >
-                हिन्दी
-              </button>
-            </div>
+              Book a consultation
+            </button>
           </div>
-
-          <button
-            onClick={() => handleNav('contact')}
-            className="btn btn-primary mt-2 w-full !py-3 !text-[14px]"
-          >
-            {t('nav.bookConsultation')} <ArrowRight className="h-4 w-4" />
-          </button>
         </div>
       )}
     </>

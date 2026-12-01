@@ -64,7 +64,7 @@ app.get('/api/ai/status', (_req: Request, res: Response) => {
   const model = getClarivex1();
 
   res.json({
-    activeProvider: hasHostedProvider() ? 'hosted-llm' : 'Clarivex-1 (local)',
+    activeProvider: hasHostedProvider() ? 'hosted-llm' : 'Clarivex.ai (local)',
     externalProviders: hasHostedProvider(),
     ready: Boolean(model) || hasHostedProvider(),
     model: model
@@ -87,7 +87,7 @@ app.get('/api/ai/status', (_req: Request, res: Response) => {
   });
 });
 
-// ── CHAT ENDPOINT (hosted LLM, Clarivex-1 fallback) ──
+// ── CHAT ENDPOINT (hosted LLM, Clarivex.ai fallback) ──
 /**
  * Stream a hosted answer over SSE.
  *
@@ -128,7 +128,7 @@ async function streamHostedAnswer(
         // A throttled provider is a capacity limit, not a broken deployment, so
         // answer with guidance instead of a raw HTTP 429.
         sse.delta(BUSY_REPLY);
-        sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+        sse.done({ model: 'clarivex.ai', provider: 'clarivex.ai', grounded: false });
       } else {
         sse.error(error?.message || 'The answer service is unavailable.');
       }
@@ -140,7 +140,7 @@ async function streamHostedAnswer(
   }
 }
 
-/** Answer from Clarivex-1 when the question is on-brand, else null. */
+/** Answer from Clarivex.ai when the question is on-brand, else null. */
 function localAnswer(turns: ChatTurn[]) {
   const lastUser = [...turns].reverse().find(t => t.role === 'user');
   if (!lastUser || !isOnDomain(lastUser.content)) return null;
@@ -157,8 +157,8 @@ function localAnswer(turns: ChatTurn[]) {
 
   return {
     reply: result.text || 'I could not produce an answer for that. Please rephrase the question.',
-    model: 'clarivex-1',
-    provider: 'clarivex-1',
+    model: 'clarivex.ai',
+    provider: 'clarivex.ai',
   };
 }
 
@@ -235,11 +235,11 @@ app.post('/api/chat', async (req: Request, res: Response) => {
         });
       } catch (error: any) {
         hostedError = error;
-        console.warn('[api/chat] hosted LLM unavailable, falling back to Clarivex-1:', error?.message);
+        console.warn('[api/chat] hosted LLM unavailable, falling back to Clarivex.ai:', error?.message);
       }
     }
 
-    // Offline fallback: Clarivex-1 answers on-brand questions from its corpus.
+    // Offline fallback: Clarivex.ai answers on-brand questions from its corpus.
     const lastUser = [...turns].reverse().find(t => t.role === 'user');
     if (!lastUser || !isOnDomain(lastUser.content)) {
       // A throttled provider is a capacity limit, not a broken deployment, so
@@ -248,14 +248,14 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       if (wantsStream(req.body)) {
         const sse = openSse(res);
         sse.delta(reply);
-        sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+        sse.done({ model: 'clarivex.ai', provider: 'clarivex.ai', grounded: false });
         sse.close();
         return;
       }
       return res.json({
         reply,
-        model: 'clarivex-1',
-        provider: 'clarivex-1',
+        model: 'clarivex.ai',
+        provider: 'clarivex.ai',
         grounded: false,
         sources: [],
         usage: { promptTokens: 0, completionTokens: 0, latencyMs: 0 },
@@ -266,7 +266,7 @@ app.post('/api/chat', async (req: Request, res: Response) => {
     if (!model) {
       return res.status(503).json({
         error:
-          'No answer backend is available. Set OPENAI_API_KEY (or GEMINI_API_KEY) for general answers, or run "python ml/train.py" to build the local Clarivex-1 weights.',
+          'No answer backend is available. Set OPENAI_API_KEY (or GEMINI_API_KEY) for general answers, or run "python ml/train.py" to build the local Clarivex.ai weights.',
       });
     }
 
@@ -283,15 +283,15 @@ app.post('/api/chat', async (req: Request, res: Response) => {
     if (wantsStream(req.body)) {
       const sse = openSse(res);
       sse.delta(reply);
-      sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+      sse.done({ model: 'clarivex.ai', provider: 'clarivex.ai', grounded: false });
       sse.close();
       return;
     }
 
     return res.json({
       reply,
-      model: 'clarivex-1',
-      provider: 'clarivex-1',
+      model: 'clarivex.ai',
+      provider: 'clarivex.ai',
       grounded: false,
       sources: [],
       usage: {
@@ -346,8 +346,8 @@ async function startServer() {
     console.log(`Clarivex.AI server listening on http://0.0.0.0:${PORT}`);
     console.log(
       model
-        ? `Clarivex-1 loaded: ${model.totalParams.toLocaleString()} parameters`
-        : 'Clarivex-1 not loaded — run "python ml/train.py" to build the weights.'
+        ? `Clarivex.ai loaded: ${model.totalParams.toLocaleString()} parameters`
+        : 'Clarivex.ai not loaded — run "python ml/train.py" to build the weights.'
     );
   });
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Minimal markdown renderer for Clarivex-1 output.
+ * Minimal markdown renderer for Clarivex.ai output.
  * Handles the subset the model actually emits: bold, italic, inline code,
  * links, headings, bullet lists, ordered lists and paragraphs.
  * Builds React elements directly â€” no HTML injection.

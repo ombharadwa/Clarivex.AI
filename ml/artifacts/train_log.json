@@ -1,5 +1,5 @@
 {
-    "model":  "Clarivex-1",
+    "model":  "Clarivex.ai",
     "params":  5459456,
     "steps":  2500,
     "batch_size":  32,

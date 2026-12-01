@@ -1,4 +1,12 @@
-export type PageTab = 'home' | 'about' | 'services' | 'industries' | 'careers' | 'contact' | 'workspace';
+export type PageTab =
+  | 'home'
+  | 'about'
+  | 'services'
+  | 'industries'
+  | 'pricing'
+  | 'careers'
+  | 'contact'
+  | 'workspace';
 
 export type AIPersona = 'general' | 'architect' | 'strategist' | 'auditor';
 

@@ -1,5 +1,5 @@
 /**
- * Clarivex-1 inference runtime.
+ * Clarivex.ai inference runtime.
  *
  * Loads the weights exported by `ml/train.py` (model.json + model.bin) and runs
  * a decoder-only transformer forward pass in pure TypeScript. No native
@@ -98,7 +98,7 @@ function resolveArtifactsDir(): string {
   }
 
   throw new Error(
-    `Clarivex-1 artifacts not found. Looked in:\n${candidates.map(c => `  - ${c}`).join('\n')}\n` +
+    `Clarivex.ai artifacts not found. Looked in:\n${candidates.map(c => `  - ${c}`).join('\n')}\n` +
       'Run "python ml/train.py" to build them, or set CLARIVEX_ARTIFACTS_DIR.'
   );
 }
@@ -149,7 +149,7 @@ export class Clarivex1 {
     for (const file of [metaPath, binPath, tokPath]) {
       if (!fs.existsSync(file)) {
         throw new Error(
-          `Clarivex-1 artifacts missing: ${file}. Run "python ml/train.py" to build them.`
+          `Clarivex.ai artifacts missing: ${file}. Run "python ml/train.py" to build them.`
         );
       }
     }
@@ -491,7 +491,7 @@ export function getClarivex1(): Clarivex1 | null {
     return cached;
   } catch (err) {
     loadError = err as Error;
-    console.warn(`[clarivex-1] ${loadError.message}`);
+    console.warn(`[clarivex.ai] ${loadError.message}`);
     return null;
   }
 }

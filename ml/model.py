@@ -1,4 +1,4 @@
-"""Clarivex-1: a small decoder-only transformer trained from scratch.
+"""Clarivex.ai: a small decoder-only transformer trained from scratch.
 
 The architecture is a standard pre-norm GPT with rotary-free learned positions,
 multi-head causal self-attention and a tied output head. It is deliberately

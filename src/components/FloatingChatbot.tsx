@@ -40,12 +40,13 @@ export const FloatingChatbot: React.FC = () => {
             {
               role: 'assistant',
               content:
-                "Hi! 👋 I'm the Clarivex.AI assistant. Ask me anything — our services, pricing, industries and careers, or any general question you have.",
+                "Hi! I'm the Clarivex.AI assistant. Ask me anything — our services, pricing, industries and careers, or any general question you have.",
             },
           ]);
         }, 500);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   useEffect(() => {
@@ -132,130 +133,104 @@ export const FloatingChatbot: React.FC = () => {
     setMessages([
       {
         role: 'assistant',
-        content: "Conversation cleared. How can I help you today?",
+        content: 'Conversation cleared. How can I help you today?',
       },
     ]);
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
       <AudioTranscriberModal
         isOpen={isTranscribeModalOpen}
         onClose={() => setIsTranscribeModalOpen(false)}
         onApplyTranscription={text => setInput(prev => (prev ? `${prev} ${text}` : text))}
       />
 
-      {/* Floating Chat Window */}
       {isOpen && (
         <div
-          className="absolute bottom-16 right-0 flex h-[550px] max-h-[550px] w-[350px] flex-col overflow-hidden rounded-2xl sm:w-[400px]"
-          style={{
-            background: 'var(--elevated)',
-            border: '1px solid var(--line-strong)',
-            boxShadow: 'var(--shadow-lg)',
-            backdropFilter: 'blur(24px) saturate(160%)',
-            WebkitBackdropFilter: 'blur(24px) saturate(160%)',
-          }}
+          className="absolute bottom-16 right-0 flex h-[min(560px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line-strong)] bg-[var(--elevated)] shadow-[var(--shadow-lg)]"
+          role="dialog"
+          aria-label="Clarivex AI assistant"
         >
           {/* Header */}
-          <div
-            className="flex items-center justify-between border-b p-3.5"
-            style={{ background: 'rgba(124,92,255,0.12)', borderColor: 'var(--line)' }}
-          >
-            <div className="flex items-center gap-2.5">
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
-                style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}
-              >
+          <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--tint-accent)] p-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[11px] font-bold text-white">
                 CX
               </div>
-              <div>
-                <div className="text-[13px] font-bold" style={{ color: 'var(--fg)' }}>
-                  Clarivex AI Assistant
-                </div>
-                <div
-                  className="flex items-center gap-1 text-[10px]"
-                  style={{ color: 'var(--accent-2)' }}
-                >
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-[var(--text)]">Clarivex AI</p>
+                <p className="flex items-center gap-1 text-[10px] text-[var(--accent-2)]">
                   <span className="dot-live" />
-                  Clarivex-1 · Online
-                </div>
+                  Online
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <button
+                type="button"
                 onClick={handleReset}
                 title="Restart conversation"
                 aria-label="Restart conversation"
-                className="cursor-pointer rounded-lg p-1.5 transition-colors"
-                style={{ color: 'var(--muted)' }}
+                className="rounded-[var(--radius-sm)] p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
-                className="cursor-pointer rounded-lg p-1.5 transition-colors"
-                style={{ color: 'var(--muted)' }}
+                className="rounded-[var(--radius-sm)] p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {/* Messages Area */}
-          <div ref={messagesScrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+          {/* Messages */}
+          <div ref={messagesScrollRef} className="flex-1 space-y-3 overflow-y-auto p-3.5">
             {messages.map((msg, i) => (
-              <div
-                key={i}
-                className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-              >
+              <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <div
-                  className="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed"
-                  style={
+                  className={`max-w-[88%] rounded-[var(--radius)] px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
                     msg.role === 'user'
-                      ? { background: 'var(--accent)', color: '#fff' }
-                      : {
-                          background: 'var(--surface)',
-                          border: '1px solid var(--line)',
-                          color: 'var(--fg-soft)',
-                        }
-                  }
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--text-soft)]'
+                  }`}
                 >
                   {msg.role === 'assistant' ? (
                     <Markdown content={msg.content} />
                   ) : (
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                    <p className="whitespace-pre-wrap break-anywhere">{msg.content}</p>
                   )}
 
-                  {msg.role === 'assistant' && (
-                    <div
-                      className="mt-2 flex items-center gap-2 border-t pt-1 text-[10px]"
-                      style={{ borderColor: 'var(--line-soft)', color: 'var(--muted)' }}
-                    >
+                  {msg.role === 'assistant' && msg.content && (
+                    <div className="mt-2 flex items-center gap-2.5 border-t border-[var(--line-soft)] pt-1.5 text-[10px] text-[var(--text-muted)]">
                       <button
+                        type="button"
                         onClick={() => handleCopy(msg.content, i)}
-                        className="flex cursor-pointer items-center gap-1 transition-colors hover:opacity-80"
+                        className="flex items-center gap-1 transition-colors hover:text-[var(--text)]"
                       >
                         {copiedIndex === i ? (
                           <>
-                            <Check className="h-3 w-3" style={{ color: 'var(--accent-3)' }} />
-                            <span>Copied</span>
+                            <Check className="h-3 w-3 text-[var(--accent-3)]" />
+                            Copied
                           </>
                         ) : (
                           <>
                             <Copy className="h-3 w-3" />
-                            <span>Copy</span>
+                            Copy
                           </>
                         )}
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleSpeak(msg.content)}
-                        className="flex cursor-pointer items-center gap-1 transition-colors hover:opacity-80"
+                        className="flex items-center gap-1 transition-colors hover:text-[var(--text)]"
                       >
                         <Volume2 className="h-3 w-3" />
-                        <span>Speak</span>
+                        Speak
                       </button>
                     </div>
                   )}
@@ -264,29 +239,24 @@ export const FloatingChatbot: React.FC = () => {
             ))}
 
             {isTyping && (
-              <div
-                className="flex w-20 items-center gap-1.5 rounded-2xl px-3.5 py-2.5"
-                style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
-              >
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full" style={{ background: 'var(--accent-soft)' }} />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0.2s]" style={{ background: 'var(--accent-soft)' }} />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0.4s]" style={{ background: 'var(--accent-soft)' }} />
+              <div className="flex w-16 items-center gap-1.5 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--accent-soft)]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--accent-soft)] [animation-delay:0.2s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--accent-soft)] [animation-delay:0.4s]" />
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Suggestion Chips */}
+          {/* Suggestions */}
           {messages.length <= 2 && (
-            <div
-              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t px-3 py-2"
-              style={{ borderColor: 'var(--line)' }}
-            >
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-[var(--line)] px-3 py-2">
               {INITIAL_SUGGESTIONS.map((sug, i) => (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => handleSend(sug)}
-                  className="chip chip-accent cursor-pointer whitespace-nowrap transition-colors"
+                  className="chip chip-accent shrink-0 whitespace-nowrap"
                 >
                   {sug}
                 </button>
@@ -294,21 +264,14 @@ export const FloatingChatbot: React.FC = () => {
             </div>
           )}
 
-          {/* Input Row */}
-          <div
-            className="flex items-center gap-2 border-t p-3"
-            style={{ background: 'var(--bg-soft)', borderColor: 'var(--line)' }}
-          >
+          {/* Composer */}
+          <div className="flex items-center gap-2 border-t border-[var(--line)] bg-[var(--bg-soft)] p-2.5">
             <button
+              type="button"
               onClick={() => setIsTranscribeModalOpen(true)}
               title="Voice input (on-device)"
               aria-label="Voice input"
-              className="cursor-pointer rounded-lg p-2 transition-all"
-              style={{
-                border: '1px solid var(--line)',
-                background: 'rgba(124,92,255,0.1)',
-                color: 'var(--accent-soft)',
-              }}
+              className="shrink-0 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--tint-accent)] p-2 text-[var(--accent-soft)] transition-colors hover:border-[var(--line-strong)]"
             >
               <Mic className="h-4 w-4" />
             </button>
@@ -317,18 +280,16 @@ export const FloatingChatbot: React.FC = () => {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSend()}
-              placeholder="Ask Clarivex-1 anything…"
+              placeholder="Ask anything…"
+              aria-label="Message"
               className="field !py-2 !text-[12.5px]"
             />
             <button
+              type="button"
               onClick={() => handleSend()}
               disabled={!input.trim() || isTyping}
               aria-label="Send message"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-white transition-all disabled:opacity-40"
-              style={{
-                background: 'linear-gradient(120deg, var(--accent), var(--accent-2))',
-                boxShadow: '0 8px 22px -10px rgba(124,92,255,0.9)',
-              }}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-deep)] disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5" />
             </button>
@@ -336,20 +297,18 @@ export const FloatingChatbot: React.FC = () => {
         </div>
       )}
 
-      {/* Floating Launcher Button */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="group flex h-14 w-14 cursor-pointer items-center justify-center rounded-full text-white transition-all hover:scale-105 active:scale-95"
-        style={{
-          background: 'linear-gradient(120deg, var(--accent), var(--accent-2))',
-          boxShadow: '0 18px 44px -14px rgba(124,92,255,0.95)',
-        }}
-        aria-label="Toggle AI Chat"
+        className="group flex h-13 w-13 cursor-pointer items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-[0_18px_44px_-14px_rgba(139,108,255,0.95)] transition-transform hover:scale-105 active:scale-95"
+        style={{ height: '3.25rem', width: '3.25rem' }}
+        aria-label={isOpen ? 'Close AI chat' : 'Open AI chat'}
+        aria-expanded={isOpen}
       >
         {isOpen ? (
-          <X className="h-6 w-6" />
+          <X className="h-5 w-5" />
         ) : (
-          <MessageSquare className="h-6 w-6 transition-transform group-hover:scale-110" />
+          <MessageSquare className="h-5 w-5 transition-transform group-hover:scale-110" />
         )}
       </button>
     </div>

@@ -44,9 +44,15 @@ function withEnv(overrides: Record<string, string | undefined>, fn: () => void) 
 test('buildSystemPrompt carries the company facts', () => {
   const prompt = buildSystemPrompt();
   assert.match(prompt, /Ahmedabad/);
-  assert.match(prompt, /4,999/);
+  assert.match(prompt, /Rs 4L/);
   assert.match(prompt, /hello@clarivex\.ai/);
   assert.match(prompt, /Answer any question/);
+});
+
+test('buildSystemPrompt keeps off-topic answers free of company promotion', () => {
+  const prompt = buildSystemPrompt();
+  assert.match(prompt, /ONLY when the question is actually about Clarivex\.AI/);
+  assert.match(prompt, /say nothing about the company/);
 });
 
 test('buildSystemPrompt adds mode and persona hints', () => {

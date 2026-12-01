@@ -1,4 +1,4 @@
-"""Train Clarivex-1 from scratch on the Clarivex.AI instruction corpus.
+"""Train Clarivex.ai from scratch on the Clarivex.AI instruction corpus.
 
 Run:  python ml/train.py [--steps 3000] [--batch-size 32]
 
@@ -225,7 +225,7 @@ def export_weights(model: ClarivexGPT, tokenizer: Tokenizer) -> None:
     id_to_token = {idx: tok for tok, idx in vocab.items()}
 
     meta = {
-        "name": "Clarivex-1",
+        "name": "Clarivex.ai",
         "config": model.cfg.__dict__,
         "tensors": tensors,
         "total_params": int(offset),
@@ -247,7 +247,7 @@ def write_log(
     best_val: float,
 ) -> None:
     log = {
-        "model": "Clarivex-1",
+        "model": "Clarivex.ai",
         "params": model.num_params(),
         "steps": args.steps,
         "batch_size": args.batch_size,
