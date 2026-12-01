@@ -65,7 +65,9 @@
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --dur: 0.28s;
 
-    /* Semantic aliases — kept so components can read intent, not palette. */
+    /* Semantic aliases are redeclared per theme. A custom property is
+       substituted once, at the element where it is declared, so declaring
+       these only in `:root` would freeze them to the dark palette. */
     --text: var(--fg);
     --text-soft: var(--fg-soft);
     --text-muted: var(--muted);
@@ -85,8 +87,8 @@
 
     --fg: #0B0E17;
     --fg-soft: #2A3145;
-    --muted: #5B6478;
-    --faint: #8A92A6;
+    --muted: #4E5769;
+    --faint: #6B7385;
 
     --line: rgba(11, 14, 23, 0.1);
     --line-strong: rgba(11, 14, 23, 0.2);
@@ -94,11 +96,11 @@
     --line-accent: rgba(107, 75, 232, 0.35);
 
     --accent: #6B4BE8;
-    --accent-soft: #8B6CFF;
+    --accent-soft: #7A5AF0;
     --accent-deep: #5636CC;
-    --accent-2: #0A9CBE;
+    --accent-2: #06718A;
     --accent-2-soft: #0B87A6;
-    --accent-3: #0E9E6E;
+    --accent-3: #0A7D57;
     --danger: #D93B3B;
     --warn: #B87A08;
 
@@ -112,6 +114,16 @@
     --shadow-md: 0 12px 32px -14px rgba(11, 14, 23, 0.16);
     --shadow-lg: 0 32px 80px -36px rgba(11, 14, 23, 0.2);
     --glow: 0 0 0 1px var(--line-accent), 0 20px 60px -28px rgba(107, 75, 232, 0.28);
+
+    /* Semantic aliases are redeclared per theme. A custom property is
+       substituted once, at the element where it is declared, so declaring
+       these only in `:root` would freeze them to the dark palette. */
+    --text: var(--fg);
+    --text-soft: var(--fg-soft);
+    --text-muted: var(--muted);
+    --text-dim: var(--faint);
+    --border: var(--line);
+    --border-strong: var(--line-strong);
   }
 
   * {

@@ -80,7 +80,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onSelectTab }) => {
                   product.&rdquo;
                 </p>
                 <div className="mt-6 flex items-center gap-3 border-t border-[var(--border)] pt-5">
-                  <div className="grid h-10 w-10 place-items-center rounded-full bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-[var(--tint-accent-strong)] text-sm font-semibold text-[var(--accent)]">
                     CX
                   </div>
                   <div>
@@ -115,7 +115,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onSelectTab }) => {
             {VALUES.map((value, i) => (
               <Reveal key={value.title} delay={i * 70}>
                 <article className="card card-pad h-full">
-                  <div className="grid h-11 w-11 place-items-center rounded-[var(--radius)] bg-[var(--accent-soft)]">
+                  <div className="grid h-11 w-11 place-items-center rounded-[var(--radius)] bg-[var(--tint-accent-strong)]">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d={value.icon} />
                     </svg>

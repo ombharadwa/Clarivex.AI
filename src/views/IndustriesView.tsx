@@ -117,7 +117,7 @@ export const IndustriesView: React.FC<IndustriesViewProps> = ({ onSelectTab }) =
                       onClick={() => setActive(ind.id)}
                       className={`flex shrink-0 items-center gap-3 rounded-[var(--radius)] border px-4 py-3 text-left text-sm transition-colors lg:w-full ${
                         isActive
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
+                          ? 'border-[var(--accent)] bg-[var(--tint-accent-strong)] text-[var(--text)]'
                           : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
                       }`}
                     >
