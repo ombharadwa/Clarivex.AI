@@ -159,6 +159,13 @@
   padding-top: var(--nav-h);
 }
 
+/* The workspace fills exactly one viewport below the fixed navbar. Using
+   min-height there would make the page 72px taller than the screen and let
+   the window scroll the header out of view. */
+.page-top.h-\[100dvh\] {
+  height: calc(100dvh - var(--nav-h));
+}
+
 /* Long unbroken strings (URLs, emails, tokens) must never widen the page. */
 .break-anywhere {
   overflow-wrap: anywhere;

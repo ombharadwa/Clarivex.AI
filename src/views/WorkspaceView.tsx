@@ -102,6 +102,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesScrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -177,7 +178,10 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
   const currentConv = conversations.find(c => c.id === activeId);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll the message list itself. scrollIntoView would also scroll the
+    // window, pushing the workspace header up under the fixed navbar.
+    const el = messagesScrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   };
 
   useEffect(() => {
@@ -464,7 +468,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
 
   return (
     <div
-      className="page-top flex min-h-screen flex-col overflow-hidden"
+      className="page-top flex h-[100dvh] flex-col overflow-hidden"
       style={{ background: 'var(--bg)', color: 'var(--fg)' }}
     >
       {/* Audio Transcriber Modal */}
@@ -690,7 +694,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
           </div>
 
           {/* Messages Container */}
-          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-8">
+          <div ref={messagesScrollRef} className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-8">
             {(!currentConv?.messages || currentConv.messages.length === 0) ? (
               <div className="mx-auto my-10 max-w-xl text-center">
                 <div

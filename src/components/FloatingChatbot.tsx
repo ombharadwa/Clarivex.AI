@@ -20,9 +20,13 @@ export const FloatingChatbot: React.FC = () => {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [isTranscribeModalOpen, setIsTranscribeModalOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesScrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll the message list itself. scrollIntoView would also scroll the
+    // window behind the panel, moving the page under the user.
+    const el = messagesScrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   };
 
   useEffect(() => {
@@ -201,7 +205,7 @@ export const FloatingChatbot: React.FC = () => {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={messagesScrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
             {messages.map((msg, i) => (
               <div
                 key={i}
