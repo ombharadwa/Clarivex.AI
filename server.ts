@@ -2,6 +2,16 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getClarivex1, ChatTurn } from './server/clarivex1.js';
+import { chatWithLlm, hasHostedProvider, streamLlm, LlmTurn } from './api/_lib/llm.js';
+import { isOnDomain, OUT_OF_DOMAIN_REPLY, BUSY_REPLY, isThrottleError } from './api/_lib/guard.js';
+import { openSse, wantsStream } from './api/_lib/sse.js';
+import {
+  checkRateLimitAsync,
+  getClientId,
+  isSameOriginRequest,
+  resolveAllowedOrigin,
+  validateChatInput,
+} from './api/_lib/limits.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,9 +20,10 @@ const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Body parsers with a larger limit for file attachments
-app.use(express.json({ limit: '25mb' }));
-app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+// Body parsers. Attachment text is capped by validateChatInput, so the raw body
+// limit only needs to cover the JSON envelope.
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 const MAX_ATTACHMENT_CHARS = 6000;
 
@@ -53,9 +64,9 @@ app.get('/api/ai/status', (_req: Request, res: Response) => {
   const model = getClarivex1();
 
   res.json({
-    activeProvider: 'Clarivex-1 (local)',
-    externalProviders: false,
-    ready: Boolean(model),
+    activeProvider: hasHostedProvider() ? 'hosted-llm' : 'Clarivex-1 (local)',
+    externalProviders: hasHostedProvider(),
+    ready: Boolean(model) || hasHostedProvider(),
     model: model
       ? {
           name: model.name,
@@ -69,30 +80,196 @@ app.get('/api/ai/status', (_req: Request, res: Response) => {
       : null,
     features: {
       localInference: true,
+      hostedLlm: hasHostedProvider(),
       documentIntelligence: true,
       personas: ['general', 'architect', 'strategist', 'auditor'],
     },
   });
 });
 
-// ── CHAT ENDPOINT (Clarivex-1, fully local) ──
-app.post('/api/chat', async (req: Request, res: Response) => {
-  try {
-    const { messages, files = [] } = req.body ?? {};
+// ── CHAT ENDPOINT (hosted LLM, Clarivex-1 fallback) ──
+/**
+ * Stream a hosted answer over SSE.
+ *
+ * If the stream fails before any text is emitted we can still fall back to the
+ * local model, so the client gets a real answer instead of an error.
+ */
+async function streamHostedAnswer(
+  req: Request,
+  res: Response,
+  turns: ChatTurn[],
+  options: { mode?: string; persona?: string }
+) {
+  const controller = new AbortController();
+  // Stop the upstream request when the browser disconnects mid-answer.
+  req.on('close', () => controller.abort());
 
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return res.status(400).json({ error: 'Messages array is required' });
+  const sse = openSse(res);
+  let emitted = false;
+
+  try {
+    for await (const delta of streamLlm(turns as LlmTurn[], { ...options, signal: controller.signal })) {
+      emitted = true;
+      sse.delta(delta);
+    }
+    sse.done({ model: 'hosted-llm', provider: 'hosted-llm', grounded: false });
+  } catch (error: any) {
+    if (controller.signal.aborted) {
+      sse.close();
+      return;
+    }
+
+    if (!emitted) {
+      const fallback = localAnswer(turns);
+      if (fallback) {
+        sse.delta(fallback.reply);
+        sse.done({ model: fallback.model, provider: fallback.provider, grounded: false });
+      } else if (isThrottleError(error)) {
+        // A throttled provider is a capacity limit, not a broken deployment, so
+        // answer with guidance instead of a raw HTTP 429.
+        sse.delta(BUSY_REPLY);
+        sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+      } else {
+        sse.error(error?.message || 'The answer service is unavailable.');
+      }
+    } else {
+      sse.error('The answer was cut short. Please try again.');
+    }
+  } finally {
+    sse.close();
+  }
+}
+
+/** Answer from Clarivex-1 when the question is on-brand, else null. */
+function localAnswer(turns: ChatTurn[]) {
+  const lastUser = [...turns].reverse().find(t => t.role === 'user');
+  if (!lastUser || !isOnDomain(lastUser.content)) return null;
+
+  const model = getClarivex1();
+  if (!model) return null;
+
+  const result = model.generate(turns, {
+    maxNewTokens: 260,
+    temperature: 0.4,
+    topK: 12,
+    repetitionPenalty: 1.1,
+  });
+
+  return {
+    reply: result.text || 'I could not produce an answer for that. Please rephrase the question.',
+    model: 'clarivex-1',
+    provider: 'clarivex-1',
+  };
+}
+
+app.options('/api/chat', (req: Request, res: Response) => {
+  const origin = req.headers.origin;
+  const sameOrigin = isSameOriginRequest(origin, req);
+  const allowedOrigin = resolveAllowedOrigin(origin);
+
+  if (!sameOrigin && !allowedOrigin) {
+    return res.status(403).json({ error: 'Origin not allowed' });
+  }
+
+  const corsOrigin = allowedOrigin ?? (sameOrigin ? origin : undefined);
+  if (corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  return res.status(204).end();
+});
+
+app.post('/api/chat', async (req: Request, res: Response) => {
+  const origin = req.headers.origin;
+  const sameOrigin = isSameOriginRequest(origin, req);
+  const allowedOrigin = resolveAllowedOrigin(origin);
+
+  // Reject cross-origin callers that are not on the allowlist. Same-origin
+  // requests (including the app's own frontend) are always permitted.
+  if (!sameOrigin && !allowedOrigin) {
+    return res.status(403).json({ error: 'Origin not allowed' });
+  }
+
+  const corsOrigin = allowedOrigin ?? (sameOrigin ? origin : undefined);
+  if (corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+    res.setHeader('Vary', 'Origin');
+  }
+
+  const limit = await checkRateLimitAsync(getClientId(req));
+  if (!limit.allowed) {
+    res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+    return res.status(429).json({
+      error: `Too many requests. Please wait ${limit.retryAfterSeconds}s and try again.`,
+    });
+  }
+
+  try {
+    const { messages, files = [], mode, persona } = req.body ?? {};
+
+    const validation = validateChatInput(messages, files);
+    if (!validation.ok) {
+      return res.status(400).json({ error: validation.error });
+    }
+
+    const turns = withAttachments(messages as IncomingMessage[], files as IncomingFile[]);
+
+    // Hosted LLM first: it is the only path that can answer arbitrary questions.
+    let hostedError: unknown = null;
+    if (hasHostedProvider()) {
+      if (wantsStream(req.body)) {
+        return streamHostedAnswer(req, res, turns, { mode, persona });
+      }
+
+      try {
+        const result = await chatWithLlm(turns as LlmTurn[], { mode, persona });
+        return res.json({
+          reply: result.reply,
+          model: result.model,
+          provider: result.provider,
+          grounded: false,
+          sources: [],
+          usage: result.usage,
+        });
+      } catch (error: any) {
+        hostedError = error;
+        console.warn('[api/chat] hosted LLM unavailable, falling back to Clarivex-1:', error?.message);
+      }
+    }
+
+    // Offline fallback: Clarivex-1 answers on-brand questions from its corpus.
+    const lastUser = [...turns].reverse().find(t => t.role === 'user');
+    if (!lastUser || !isOnDomain(lastUser.content)) {
+      // A throttled provider is a capacity limit, not a broken deployment, so
+      // answer with guidance instead of a raw HTTP 429.
+      const reply = isThrottleError(hostedError) ? BUSY_REPLY : OUT_OF_DOMAIN_REPLY;
+      if (wantsStream(req.body)) {
+        const sse = openSse(res);
+        sse.delta(reply);
+        sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+        sse.close();
+        return;
+      }
+      return res.json({
+        reply,
+        model: 'clarivex-1',
+        provider: 'clarivex-1',
+        grounded: false,
+        sources: [],
+        usage: { promptTokens: 0, completionTokens: 0, latencyMs: 0 },
+      });
     }
 
     const model = getClarivex1();
     if (!model) {
       return res.status(503).json({
         error:
-          'Clarivex-1 weights are not built yet. Run "python ml/train.py" to train and export the model.',
+          'No answer backend is available. Set OPENAI_API_KEY (or GEMINI_API_KEY) for general answers, or run "python ml/train.py" to build the local Clarivex-1 weights.',
       });
     }
 
-    const turns = withAttachments(messages as IncomingMessage[], files as IncomingFile[]);
     const result = model.generate(turns, {
       maxNewTokens: 260,
       temperature: 0.4,
@@ -100,8 +277,19 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       repetitionPenalty: 1.1,
     });
 
+    const reply =
+      result.text || 'I could not produce an answer for that. Please rephrase the question.';
+
+    if (wantsStream(req.body)) {
+      const sse = openSse(res);
+      sse.delta(reply);
+      sse.done({ model: 'clarivex-1', provider: 'clarivex-1', grounded: false });
+      sse.close();
+      return;
+    }
+
     return res.json({
-      reply: result.text || 'I could not produce an answer for that. Please rephrase the question.',
+      reply,
       model: 'clarivex-1',
       provider: 'clarivex-1',
       grounded: false,
@@ -125,7 +313,7 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     service: 'Clarivex.AI API',
     model: model ? model.name : 'not-loaded',
-    externalProviders: false,
+    externalProviders: hasHostedProvider(),
     timestamp: new Date().toISOString(),
   });
 });

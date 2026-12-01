@@ -3,6 +3,7 @@ import { MessageSquare, X, Send, RotateCcw, Volume2, Mic, Copy, Check } from 'lu
 import { ChatMessage } from '../types';
 import { AudioTranscriberModal } from './AudioTranscriberModal';
 import { Markdown } from './Markdown';
+import { streamChat } from '../utils/chatStream';
 
 const INITIAL_SUGGESTIONS = [
   'What services do you offer?',
@@ -35,7 +36,7 @@ export const FloatingChatbot: React.FC = () => {
             {
               role: 'assistant',
               content:
-                "Hi! 👋 I'm Clarivex-1, the assistant built and trained by Clarivex.AI. Ask me about our services, process, pricing, industries or careers.",
+                "Hi! 👋 I'm the Clarivex.AI assistant. Ask me anything — our services, pricing, industries and careers, or any general question you have.",
             },
           ]);
         }, 500);
@@ -58,39 +59,52 @@ export const FloatingChatbot: React.FC = () => {
     setIsTyping(true);
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      // Append an empty assistant turn and fill it in as deltas arrive, so the
+      // answer renders progressively instead of appearing all at once.
+      setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+      await streamChat(
+        {
           messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
           mode: 'general',
-        }),
-      });
-
-      const raw = await response.text();
-      let data: any = {};
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
-        throw new Error(
-          response.ok
-            ? 'The chat API returned an unexpected response.'
-            : `Chat API unavailable (HTTP ${response.status}). Start the app with "npm run dev" so /api/chat is served.`
-        );
-      }
-
-      if (!response.ok) throw new Error(data.error || `Chat API error (HTTP ${response.status})`);
-
-      setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
-    } catch (err: any) {
-      const detail = err?.message ? `\n\n_${err.message}_` : '';
-      setMessages(prev => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: `I could not reach the Clarivex-1 model just now. Please try again in a moment.${detail}`,
         },
-      ]);
+        {
+          onDelta: text =>
+            setMessages(prev => {
+              const next = [...prev];
+              const last = next[next.length - 1];
+              if (last?.role === 'assistant') {
+                next[next.length - 1] = { ...last, content: last.content + text };
+              }
+              return next;
+            }),
+          onError: message =>
+            setMessages(prev => {
+              const next = [...prev];
+              const last = next[next.length - 1];
+              if (last?.role === 'assistant' && !last.content) {
+                next[next.length - 1] = { ...last, content: message };
+              }
+              return next;
+            }),
+        }
+      );
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
+
+      const detail = err?.message ? `\n\n_${err.message}_` : '';
+      const failure = `I could not reach the answer service just now. Please try again in a moment.${detail}`;
+
+      setMessages(prev => {
+        const next = [...prev];
+        const last = next[next.length - 1];
+        // Replace the placeholder if the stream never produced any text.
+        if (last?.role === 'assistant' && !last.content) {
+          next[next.length - 1] = { ...last, content: failure };
+          return next;
+        }
+        return [...next, { role: 'assistant', content: failure }];
+      });
     } finally {
       setIsTyping(false);
     }
@@ -160,7 +174,7 @@ export const FloatingChatbot: React.FC = () => {
                   style={{ color: 'var(--accent-2)' }}
                 >
                   <span className="dot-live" />
-                  Clarivex-1 · Local
+                  Clarivex-1 · Online
                 </div>
               </div>
             </div>

@@ -1,12 +1,13 @@
 import { getClarivex1 } from '../_lib/clarivex1.js';
+import { hasHostedProvider } from '../_lib/llm.js';
 
 export default function handler(_req: any, res: any) {
   const model = getClarivex1();
 
   res.status(200).json({
-    activeProvider: 'Clarivex-1 (local)',
-    externalProviders: false,
-    ready: Boolean(model),
+    activeProvider: hasHostedProvider() ? 'hosted-llm' : 'Clarivex-1 (local)',
+    externalProviders: hasHostedProvider(),
+    ready: Boolean(model) || hasHostedProvider(),
     model: model
       ? {
           name: model.name,
@@ -20,6 +21,7 @@ export default function handler(_req: any, res: any) {
       : null,
     features: {
       localInference: true,
+      hostedLlm: hasHostedProvider(),
       documentIntelligence: true,
       personas: ['general', 'architect', 'strategist', 'auditor'],
     },

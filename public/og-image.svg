@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Clarivex.AI — AI-Driven Software and Digital Transformation">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0B12" />
+      <stop offset="100%" stop-color="#141033" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7C5CFF" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <circle cx="1050" cy="90" r="260" fill="#7C5CFF" opacity="0.16" />
+  <circle cx="140" cy="560" r="220" fill="#22D3EE" opacity="0.12" />
+
+  <g transform="translate(96 150)">
+    <rect width="72" height="72" rx="18" fill="#0B0B12" stroke="url(#accent)" stroke-width="3" />
+    <path d="M46 24a14 14 0 1 0 0 24" fill="none" stroke="url(#accent)" stroke-width="6" stroke-linecap="round" />
+    <circle cx="52" cy="36" r="4" fill="#22D3EE" />
+  </g>
+
+  <text x="192" y="200" font-family="Sora, Inter, sans-serif" font-size="46" font-weight="700" fill="#FFFFFF">
+    Clarivex<tspan fill="#22D3EE">.AI</tspan>
+  </text>
+
+  <text x="96" y="330" font-family="Sora, Inter, sans-serif" font-size="62" font-weight="700" fill="#FFFFFF">
+    AI-Driven Software &amp;
+  </text>
+  <text x="96" y="404" font-family="Sora, Inter, sans-serif" font-size="62" font-weight="700" fill="url(#accent)">
+    Digital Transformation
+  </text>
+
+  <text x="96" y="480" font-family="Inter, sans-serif" font-size="26" fill="#A9B0C7">
+    Intelligent applications, enterprise software and AI automation.
+  </text>
+
+  <rect x="96" y="524" width="220" height="4" rx="2" fill="url(#accent)" />
+</svg>

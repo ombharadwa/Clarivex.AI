@@ -3,6 +3,7 @@ import { PageTab } from '../types';
 import { Reveal } from '../components/Reveal';
 import { useLanguage } from '../context/LanguageContext';
 import { AI_SERVICES, SOFTWARE_SOLUTIONS } from '../data/services';
+import { streamChat } from '../utils/chatStream';
 import {
   ArrowRight,
   Bot,
@@ -113,7 +114,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
   const [demoMsgs, setDemoMsgs] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
     {
       role: 'assistant',
-      text: "Hi! I'm Clarivex-1, running locally on this site. Ask me about our services, pricing, or how we work.",
+      text: "Hi! I'm the Clarivex.AI assistant. Ask me about our services, pricing, or how we work — or anything else.",
     },
   ]);
   const [demoInput, setDemoInput] = useState('');
@@ -215,33 +216,39 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
     setDemoTyping(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      setDemoMsgs(prev => [...prev, { role: 'assistant' as const, text: '' }]);
+
+      await streamChat(
+        {
           messages: nextMsgs.map(m => ({ role: m.role, content: m.text })),
           mode: 'general',
-        }),
-      });
-
-      const raw = await res.text();
-      let data: any = {};
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
-        throw new Error(`Chat API unavailable (HTTP ${res.status}).`);
-      }
-      if (!res.ok) throw new Error(data.error || `Chat API error (HTTP ${res.status})`);
-
-      setDemoMsgs(prev => [...prev, { role: 'assistant', text: data.reply }]);
-    } catch {
-      setDemoMsgs(prev => [
-        ...prev,
-        {
-          role: 'assistant',
-          text: 'I could not reach the Clarivex-1 model just now. Open the AI Workspace to try again.',
         },
-      ]);
+        {
+          onDelta: text =>
+            setDemoMsgs(prev => {
+              const next = [...prev];
+              const last = next[next.length - 1];
+              if (last?.role === 'assistant') {
+                next[next.length - 1] = { ...last, text: last.text + text };
+              }
+              return next;
+            }),
+        }
+      );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : '';
+      setDemoMsgs(prev => {
+        const next = [...prev];
+        const last = next[next.length - 1];
+        const failure = detail
+          ? `I could not complete that request. ${detail}`
+          : 'I could not reach the answer service just now. Open the AI Workspace to try again.';
+        if (last?.role === 'assistant' && !last.text) {
+          next[next.length - 1] = { ...last, text: failure };
+          return next;
+        }
+        return [...next, { role: 'assistant' as const, text: failure }];
+      });
     } finally {
       setDemoTyping(false);
     }
@@ -538,8 +545,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
                 See Our <span className="grad-text">AI In Action</span>
               </h2>
               <p className="lede max-w-xl">
-                This chat is wired to the same Clarivex-1 model that powers the AI Workspace — running
-                locally, with no external API.
+                This chat is wired to the same assistant that powers the AI Workspace — ask it about
+                our services, or anything else.
               </p>
             </div>
           </Reveal>
@@ -563,7 +570,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
                       Clarivex AI Assistant
                     </div>
                     <div className="text-[10px]" style={{ color: 'var(--accent-2)' }}>
-                      ● Online — Powered by Clarivex-1
+                      ● Online
                     </div>
                   </div>
                 </div>

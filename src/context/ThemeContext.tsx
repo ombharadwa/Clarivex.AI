@@ -17,11 +17,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   useEffect(() => {
-    if (isDark) {
-      document.body.classList.remove('light');
-    } else {
-      document.body.classList.add('light');
-    }
+    // The pre-paint script in index.html sets `.light` on <html>; mirror it on
+    // <body> so both the CSS variables and the class agree.
+    document.documentElement.classList.toggle('light', !isDark);
+    document.body.classList.toggle('light', !isDark);
     localStorage.setItem('clarivex_theme', isDark ? 'dark' : 'light');
     localStorage.setItem('clarivex_workspace_theme', isDark ? 'dark' : 'light');
   }, [isDark]);

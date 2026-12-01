@@ -3,6 +3,7 @@ import { PageTab, WorkspaceMode, WorkspaceModel, AttachedFile, WorkspaceConversa
 import { useTheme } from '../context/ThemeContext';
 import { AudioTranscriberModal } from '../components/AudioTranscriberModal';
 import { Markdown } from '../components/Markdown';
+import { streamChat } from '../utils/chatStream';
 import { 
   Sparkles, 
   Search, 
@@ -32,6 +33,11 @@ interface WorkspaceViewProps {
 }
 
 const STORAGE_KEY = 'clarivex_workspace_v2';
+
+/** Keep the saved workspace well inside the ~5 MB localStorage budget. */
+const MAX_STORED_CONVERSATIONS = 30;
+const MAX_STORED_MESSAGES = 60;
+const MAX_STORED_CHARS = 1_500_000;
 
 const MODE_META: Record<WorkspaceMode, { title: string; desc: string; hint: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }> = {
   general: {
@@ -123,14 +129,49 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
     currentMode = mode,
     currentModel = model
   ) => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        mode: currentMode,
-        model: currentModel,
-        conversations: updatedConvs,
-      })
-    );
+    // Trim before writing: an unbounded history eventually exceeds the
+    // localStorage quota and throws, which would lose the whole workspace.
+    const trimmed = updatedConvs.slice(0, MAX_STORED_CONVERSATIONS).map(conv => ({
+      ...conv,
+      messages: conv.messages.slice(-MAX_STORED_MESSAGES),
+    }));
+
+    const payload = JSON.stringify({
+      mode: currentMode,
+      model: currentModel,
+      conversations: trimmed,
+    });
+
+    try {
+      if (payload.length > MAX_STORED_CHARS) {
+        // Still too large: keep only the most recent conversation.
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            mode: currentMode,
+            model: currentModel,
+            conversations: trimmed.slice(0, 1),
+          })
+        );
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, payload);
+    } catch {
+      // Quota exceeded or storage disabled: drop the oldest conversations and
+      // retry once, then give up silently rather than breaking the chat.
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            mode: currentMode,
+            model: currentModel,
+            conversations: trimmed.slice(0, 1),
+          })
+        );
+      } catch {
+        /* storage unavailable — the session still works in memory */
+      }
+    }
   };
 
   const currentConv = conversations.find(c => c.id === activeId);
@@ -312,55 +353,67 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
     abortControllerRef.current = new AbortController();
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: abortControllerRef.current.signal,
-        body: JSON.stringify({
+      // Append an empty assistant turn and fill it in as deltas arrive, so the
+      // answer renders progressively instead of appearing all at once.
+      const withPlaceholder = [...updatedMessages, { role: 'assistant' as const, content: '', timestamp: Date.now() }];
+      setConversations(
+        updatedConvs.map(c => (c.id === targetConv!.id ? { ...c, messages: withPlaceholder } : c))
+      );
+
+      const reply = await streamChat(
+        {
           messages: updatedMessages.slice(-25).map(m => ({ role: m.role, content: m.content })),
           mode,
-          model,
           persona,
           files: files.map(f => ({ name: f.name, mime: f.mime, data: f.data, text: f.text })),
-        }),
-      });
+          signal: abortControllerRef.current.signal,
+        },
+        {
+          onDelta: text =>
+            setConversations(prev =>
+              prev.map(c => {
+                if (c.id !== targetConv!.id) return c;
+                const msgs = [...c.messages];
+                const last = msgs[msgs.length - 1];
+                if (last?.role === 'assistant') {
+                  msgs[msgs.length - 1] = { ...last, content: last.content + text };
+                }
+                return { ...c, messages: msgs };
+              })
+            ),
+        }
+      );
 
-      const raw = await res.text();
-      let data: any = {};
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
-        // A non-JSON body means the request never reached the API route, which
-        // happens when the static preview server is used instead of the app server.
-        throw new Error(
-          res.ok
-            ? 'The chat API returned an unexpected response.'
-            : `Chat API unavailable (HTTP ${res.status}). Start the app with "npm run dev" so /api/chat is served.`
+      // The placeholder already holds the streamed text, so only rewrite the
+      // conversation when the stream produced nothing at all.
+      if (!reply) {
+        const emptyMessage: ChatMessage = {
+          role: 'assistant',
+          content: 'No response returned. Please try again.',
+          timestamp: Date.now(),
+        };
+        const finalConvs = updatedConvs.map(c =>
+          c.id === targetConv!.id
+            ? { ...c, messages: [...updatedMessages, emptyMessage], updated: Date.now() }
+            : c
         );
+        setConversations(finalConvs);
+        saveWorkspace(finalConvs);
+        return;
       }
 
-      if (!res.ok) throw new Error(data.error || `Chat API error (HTTP ${res.status})`);
-
-      const reply = data.reply || 'No response returned.';
-      const assistantMessage: ChatMessage = {
-        role: 'assistant',
-        content: reply,
-        timestamp: Date.now(),
-      };
-
-      const finalMessages = [...updatedMessages, assistantMessage];
-      const finalConvs = updatedConvs.map(c =>
-        c.id === targetConv!.id ? { ...c, messages: finalMessages, updated: Date.now() } : c
+      saveWorkspace(
+        updatedConvs.map(c =>
+          c.id === targetConv!.id ? { ...c, updated: Date.now() } : c
+        )
       );
-      setConversations(finalConvs);
-      saveWorkspace(finalConvs);
       setFiles([]);
     } catch (err: any) {
       if (err.name !== 'AbortError') {
         const detail = err?.message ? `\n\n_${err.message}_` : '';
         const errMessage: ChatMessage = {
           role: 'assistant',
-          content: `I could not complete that request. The local Clarivex-1 model may still be loading — please try again in a moment.${detail}`,
+          content: `I could not complete that request. Please try again in a moment.${detail}`,
           timestamp: Date.now(),
         };
         const finalMessages = [...updatedMessages, errMessage];
@@ -582,7 +635,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
             className="mt-3 border-t pt-3 text-[10.5px] leading-relaxed"
             style={{ borderColor: 'var(--line-soft)', color: 'var(--faint)' }}
           >
-            Powered by Clarivex-1 — our own model, running locally. No external AI providers.
+            Powered by Clarivex-1 with a hosted LLM for general questions.
           </div>
         </aside>
 
@@ -631,7 +684,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                 style={{ color: 'var(--accent-3)' }}
               >
                 <span className="dot-live" style={{ background: 'var(--accent-3)' }} />
-                CLARIVEX-1 LOCAL
+                CLARIVEX-1 ONLINE
               </div>
             </div>
           </div>
@@ -656,8 +709,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                   className="mx-auto mb-6 max-w-md text-xs leading-relaxed"
                   style={{ color: 'var(--muted)' }}
                 >
-                  Ask about our services, process, pricing, industries, or careers. Every answer is
-                  generated by Clarivex-1, our own model running locally.
+                  Ask about our services, process, pricing, industries, or careers — or
+                  any general question.
                 </p>
 
                 <div className="grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
@@ -936,7 +989,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
               </div>
             </div>
             <div className="mt-2 text-center text-[10px]" style={{ color: 'var(--faint)' }}>
-              Clarivex-1 runs entirely on this server. No external AI providers, no API keys.
+              Ask anything — Clarivex.AI questions or general knowledge.
             </div>
           </div>
         </section>

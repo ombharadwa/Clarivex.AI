@@ -46,6 +46,8 @@ export interface GenerateOptions {
   temperature?: number;
   topK?: number;
   repetitionPenalty?: number;
+  /** Seed for deterministic sampling. Omit for non-deterministic output. */
+  seed?: number;
 }
 
 export interface GenerateResult {
@@ -104,6 +106,18 @@ function resolveArtifactsDir(): string {
 function gelu(x: number): number {
   // tanh approximation, matching torch's default GELU closely enough for inference
   return 0.5 * x * (1 + Math.tanh(0.7978845608028654 * (x + 0.044715 * x * x * x)));
+}
+
+/** Small deterministic PRNG so tests can pin sampling output. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 export class Clarivex1 {
@@ -245,9 +259,10 @@ export class Clarivex1 {
 
     const produced: number[] = [];
     const counts = new Map<number, number>();
+    const rand = options.seed === undefined ? Math.random : mulberry32(options.seed);
 
     for (let step = 0; step < maxNewTokens && pos < block_size; step++) {
-      const next = this.sample(logits, counts, temperature, topK, repetitionPenalty);
+      const next = this.sample(logits, counts, temperature, topK, repetitionPenalty, rand);
       if (next === this.special.end) break;
 
       produced.push(next);
@@ -282,7 +297,8 @@ export class Clarivex1 {
     counts: Map<number, number>,
     temperature: number,
     topK: number,
-    repetitionPenalty: number
+    repetitionPenalty: number,
+    rand: () => number
   ): number {
     const vocab = logits.length;
     const scaled = new Float32Array(vocab);
@@ -313,7 +329,7 @@ export class Clarivex1 {
       sum += p;
     }
 
-    let r = Math.random() * sum;
+    let r = rand() * sum;
     for (let j = 0; j < k; j++) {
       r -= probs[j];
       if (r <= 0) return keep[j];

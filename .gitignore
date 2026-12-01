@@ -34,8 +34,14 @@ venv/
 ml/artifacts/model.pt
 ml/artifacts/reference.json
 ml/data/pairs.json
+ml/data/train.jsonl
+ml/data/val.jsonl
+ml/*.log
 
 # Temporary scratch files
 tmp_*
 .vercel
+
+# Keep the committed template; ignore real env files
 .env*
+!.env.example

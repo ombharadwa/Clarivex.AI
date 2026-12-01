@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The API is not a crawlable surface.
+Disallow: /api/
+
+Sitemap: https://clarivex.ai/sitemap.xml
