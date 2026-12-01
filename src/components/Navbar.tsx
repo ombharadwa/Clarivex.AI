@@ -33,7 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
   return (
     <>
       <nav
-        className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-5 transition-all duration-300 md:px-10"
+        className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between gap-2 px-4 transition-all duration-300 sm:px-5 md:px-10"
         style={{
           height: 'var(--nav-h)',
           background: scrolled ? 'var(--elevated)' : 'transparent',
@@ -67,13 +67,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
               <circle cx="12" cy="12" r="3" fill="url(#navGrad)" />
             </svg>
           </div>
-          <span className="text-[16px] font-extrabold tracking-[1px]" style={{ color: 'var(--fg)' }}>
+          <span className="text-[15px] font-extrabold tracking-[0.5px] sm:text-[16px] sm:tracking-[1px]" style={{ color: 'var(--fg)' }}>
             CLARIVEX<span className="grad-text">.AI</span>
           </span>
         </button>
 
         {/* Desktop Links */}
-        <div className="hidden items-center gap-6 lg:flex xl:gap-7">
+        <div className="hidden min-w-0 items-center gap-6 lg:flex xl:gap-7">
           {NAV_TABS.map(tab => {
             const label = tab === 'workspace' ? t('nav.workspace') : t(`nav.${tab}`);
             const isActive = currentTab === tab;
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
               <button
                 key={tab}
                 onClick={() => handleNav(tab)}
-                className={`relative cursor-pointer py-1 text-[13px] font-medium tracking-wide transition-colors ${
+                className={`relative cursor-pointer whitespace-nowrap py-1 text-[13px] font-medium tracking-wide transition-colors ${
                   isWorkspace ? 'flex items-center gap-1.5 font-semibold' : ''
                 }`}
                 style={{
@@ -113,11 +113,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
         </div>
 
         {/* Right Controls */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <button
             onClick={toggleLanguage}
             id="desktop-language-toggle"
-            className="group flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-all"
+            className="group flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-all"
             style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
             title={t('nav.switchLang')}
             aria-label={t('nav.switchLang')}
@@ -155,11 +155,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
         </div>
 
         {/* Mobile controls */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
           <button
             onClick={toggleLanguage}
             id="mobile-language-toggle"
-            className="flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
+            className="hidden cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold min-[380px]:flex"
             style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
             aria-label={t('nav.switchLang')}
             title={t('nav.switchLang')}

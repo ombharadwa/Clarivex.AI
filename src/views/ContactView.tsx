@@ -108,7 +108,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onSelectTab }) => {
                 >
                   <MapPin className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div
                     className="mb-1 text-[10px] font-bold uppercase tracking-[1.5px]"
                     style={{ color: 'var(--faint)' }}
@@ -135,7 +135,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onSelectTab }) => {
                     <circle cx="4" cy="4" r="2" />
                   </svg>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div
                     className="mb-1 text-[10px] font-bold uppercase tracking-[1.5px]"
                     style={{ color: 'var(--faint)' }}
@@ -146,7 +146,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onSelectTab }) => {
                     href="https://www.linkedin.com/company/clarivex-ai/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[14px] font-medium hover:underline"
+                    className="block text-[14px] font-medium break-all hover:underline"
                     style={{ color: 'var(--accent-soft)' }}
                   >
                     linkedin.com/company/clarivex-ai
@@ -165,7 +165,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onSelectTab }) => {
                 >
                   <Mail className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div
                     className="mb-1 text-[10px] font-bold uppercase tracking-[1.5px]"
                     style={{ color: 'var(--faint)' }}
@@ -174,7 +174,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ onSelectTab }) => {
                   </div>
                   <a
                     href="mailto:hello@clarivex.ai"
-                    className="text-[14px] font-medium hover:underline"
+                    className="block text-[14px] font-medium break-all hover:underline"
                     style={{ color: 'var(--fg)' }}
                   >
                     hello@clarivex.ai

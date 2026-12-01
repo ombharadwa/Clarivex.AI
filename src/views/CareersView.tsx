@@ -1,7 +1,7 @@
 import React from 'react';
 import { PageTab } from '../types';
 import { Reveal } from '../components/Reveal';
-import { Cpu, Code, Palette, Briefcase, Mail, MapPin, Clock, ArrowRight } from 'lucide-react';
+import { Cpu, Code, Palette, Briefcase, Mail, MapPin, Clock, ArrowRight, Check } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface CareersViewProps {
@@ -56,6 +56,23 @@ const JOBS: {
 ];
 
 export const CareersView: React.FC<CareersViewProps> = ({ onSelectTab }) => {
+  const [copied, setCopied] = React.useState<string | null>(null);
+
+  /**
+   * A `mailto:` link silently does nothing when the visitor has no mail client
+   * registered — common on desktop. Copy the address instead so the click always
+   * produces a visible result, and let the mailto attempt proceed as normal.
+   */
+  const handleApply = async (subject: string) => {
+    try {
+      await navigator.clipboard.writeText(`hello@clarivex.ai`);
+      setCopied(subject);
+      window.setTimeout(() => setCopied(null), 4000);
+    } catch {
+      // Clipboard can be blocked; the mailto link still fires.
+    }
+  };
+
   return (
     <div className="page-top min-h-screen">
       {/* Hero */}
@@ -130,9 +147,18 @@ export const CareersView: React.FC<CareersViewProps> = ({ onSelectTab }) => {
 
                   <a
                     href={`mailto:hello@clarivex.ai?subject=${encodeURIComponent(job.emailSubject)}`}
+                    onClick={() => handleApply(job.emailSubject)}
                     className="btn btn-primary shrink-0 !px-5 !py-2.5 !text-[12.5px]"
                   >
-                    Apply Now <ArrowRight className="h-3.5 w-3.5" />
+                    {copied === job.emailSubject ? (
+                      <>
+                        Email copied <Check className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        Apply Now <ArrowRight className="h-3.5 w-3.5" />
+                      </>
+                    )}
                   </a>
                 </div>
               </Reveal>
@@ -158,10 +184,20 @@ export const CareersView: React.FC<CareersViewProps> = ({ onSelectTab }) => {
             </p>
             <a
               href="mailto:hello@clarivex.ai?subject=Open%20Application"
+              onClick={() => handleApply('Open Application')}
               className="btn btn-primary"
             >
-              <Mail className="h-4 w-4" />
-              Send Open Application
+              {copied === 'Open Application' ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Email copied
+                </>
+              ) : (
+                <>
+                  <Mail className="h-4 w-4" />
+                  Send Open Application
+                </>
+              )}
             </a>
           </div>
         </Reveal>

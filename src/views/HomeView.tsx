@@ -358,7 +358,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
                   </div>
                 </div>
 
-                <div className="mb-5 grid grid-cols-3 gap-3">
+                <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
                   {[
                     { value: queriesDay.toLocaleString(), label: 'QUERIES/DAY' },
                     { value: automations, label: 'AUTOMATIONS' },
@@ -366,15 +366,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
                   ].map(s => (
                     <div
                       key={s.label}
-                      className="rounded-xl p-3 text-center"
+                      className="min-w-0 rounded-xl p-2 text-center sm:p-3"
                       style={{
                         background: 'rgba(124,92,255,0.1)',
                         border: '1px solid var(--line)',
                       }}
                     >
-                      <div className="grad-text text-lg font-black">{s.value}</div>
+                      <div className="grad-text text-base font-black leading-tight break-words sm:text-lg">
+                        {s.value}
+                      </div>
                       <div
-                        className="mt-1 text-[9px] font-semibold tracking-wider"
+                        className="mt-1 text-[8px] font-semibold tracking-normal break-words sm:text-[9px] sm:tracking-wider"
                         style={{ color: 'var(--muted)' }}
                       >
                         {s.label}
@@ -690,12 +692,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTab }) => {
                     ].map(s => (
                       <div
                         key={s.label}
-                        className="rounded-xl p-3 text-center"
+                        className="min-w-0 rounded-xl p-2 text-center sm:p-3"
                         style={{ background: 'rgba(124,92,255,0.1)' }}
                       >
-                        <div className="grad-text text-lg font-bold">{s.value}</div>
+                        <div className="grad-text text-base font-bold leading-tight break-words sm:text-lg">
+                          {s.value}
+                        </div>
                         <div
-                          className="mt-1 text-[9px] font-semibold"
+                          className="mt-1 text-[8px] font-semibold break-words sm:text-[9px]"
                           style={{ color: 'var(--muted)' }}
                         >
                           {s.label}

@@ -150,7 +150,11 @@ export const AboutView: React.FC<AboutViewProps> = ({ onSelectTab }) => {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {FACTS.map(f => (
                   <div key={f.label} className="card-flat p-4 text-center">
-                    <div className="grad-text text-2xl font-extrabold">{f.value}</div>
+                    {/* grad-text paints the gradient only inside the element box, so a
+                        value wider than the card renders transparent. Keep it fitting. */}
+                    <div className="grad-text text-xl font-extrabold leading-tight break-words">
+                      {f.value}
+                    </div>
                     <div
                       className="mt-1 text-[10px] font-semibold uppercase tracking-wider"
                       style={{ color: 'var(--muted)' }}

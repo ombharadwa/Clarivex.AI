@@ -479,32 +479,32 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
         className="flex h-14 shrink-0 items-center justify-between border-b px-4 backdrop-blur-md sm:px-6"
         style={{ borderColor: 'var(--line)', background: 'var(--elevated)' }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             onClick={() => onSelectTab('home')}
-            className="mr-2 flex cursor-pointer items-center gap-1.5 text-xs transition-colors"
+            className="mr-1 flex shrink-0 cursor-pointer items-center gap-1.5 text-xs transition-colors sm:mr-2"
             style={{ color: 'var(--muted)' }}
             onMouseEnter={e => (e.currentTarget.style.color = 'var(--fg)')}
             onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted)')}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Website
+            <span className="hidden min-[400px]:inline">Website</span>
           </button>
-          <div className="h-4 w-[1px]" style={{ background: 'var(--line)' }} />
-          <div className="flex items-center gap-2">
+          <div className="h-4 w-[1px] shrink-0" style={{ background: 'var(--line)' }} />
+          <div className="flex min-w-0 items-center gap-2">
             <div
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-white"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
               style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}
             >
               CX
             </div>
-            <span className="text-sm font-extrabold tracking-wide" style={{ color: 'var(--fg)' }}>
+            <span className="truncate text-sm font-extrabold tracking-wide" style={{ color: 'var(--fg)' }}>
               CLARIVEX<span className="grad-text">.AI</span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           {/* Persona selector */}
           <select
             value={persona}
@@ -521,15 +521,15 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
           {/* New Chat */}
           <button
             onClick={createNewChat}
-            className="btn btn-ghost !px-3 !py-1.5 !text-xs"
+            className="btn btn-ghost !px-2.5 !py-1.5 !text-xs sm:!px-3"
           >
             <Plus className="h-3.5 w-3.5" style={{ color: 'var(--accent-2)' }} />
-            New chat
+            <span className="hidden min-[400px]:inline">New chat</span>
           </button>
 
           <button
             onClick={toggleTheme}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-all"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-all"
             style={{
               background: 'var(--surface-2)',
               border: '1px solid var(--line)',
