@@ -112,6 +112,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [isTranscribeModalOpen, setIsTranscribeModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -604,9 +605,16 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            className="btn btn-quiet !p-2 md:hidden"
-            aria-label="Open modes and history"
+            onClick={() => {
+              if (window.matchMedia('(min-width: 768px)').matches) {
+                setIsSidebarCollapsed(v => !v);
+              } else {
+                setIsDrawerOpen(true);
+              }
+            }}
+            className="btn btn-quiet !p-2"
+            aria-label={isSidebarCollapsed ? 'Show modes and history' : 'Hide modes and history'}
+            aria-expanded={!isSidebarCollapsed}
           >
             <PanelLeft className="h-4 w-4" />
           </button>
@@ -667,7 +675,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
 
       <div className="flex flex-1 overflow-hidden">
         {/* Desktop sidebar */}
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-[var(--line)] bg-[var(--bg-soft)] p-3 md:flex">
+        <aside
+          className={`hidden w-60 shrink-0 flex-col border-r border-[var(--line)] bg-[var(--bg-soft)] p-3 ${
+            isSidebarCollapsed ? '' : 'md:flex'
+          }`}
+        >
           {sidebar}
         </aside>
 

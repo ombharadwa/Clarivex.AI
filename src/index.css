@@ -446,8 +446,14 @@ iframe {
    BUTTONS
    ============================================================ */
 
+/* `display` is declared in the components layer so responsive utilities such
+   as `md:hidden` can override it. Unlayered rules always beat layered ones,
+   so keeping it here made `.btn` win over every `hidden`/`flex` utility. */
+@layer components {
+  .btn { display: inline-flex; }
+}
+
 .btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
