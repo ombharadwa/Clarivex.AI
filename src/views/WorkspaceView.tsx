@@ -120,6 +120,15 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isDrawerOpen]);
+
   // Load from local storage
   useEffect(() => {
     try {
@@ -656,7 +665,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
             <Download className="h-3.5 w-3.5" />
           </button>
 
-          <button type="button" onClick={createNewChat} className="btn btn-ghost !px-2.5 !py-1.5 !text-xs">
+          <button type="button" onClick={createNewChat} className="btn btn-ghost !px-2.5 !py-1.5 !text-xs" aria-label="New conversation" title="New conversation">
             <Plus className="h-3.5 w-3.5 text-[var(--accent-2)]" />
             <span className="hidden min-[420px]:inline">New</span>
           </button>
@@ -907,6 +916,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
+                    aria-label="Attach files"
+                    title="Attach files"
                     className="flex items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-1 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
                   >
                     <Paperclip className="h-3.5 w-3.5" />
@@ -917,6 +928,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                     type="button"
                     onClick={() => setIsTranscribeModalOpen(true)}
                     className="flex items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-1 text-xs text-[var(--accent-soft)] transition-colors hover:bg-[var(--surface-2)]"
+                    aria-label="Voice input"
                     title="Voice input using your browser's speech recognition"
                   >
                     <Mic className="h-3.5 w-3.5" />
@@ -927,6 +939,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                     type="button"
                     onClick={() => handleModeChange(mode === 'research' ? 'general' : 'research')}
                     aria-pressed={mode === 'research'}
+                    aria-label="Research mode"
+                    title="Research mode"
                     className={`flex items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-1 text-xs transition-colors ${
                       mode === 'research'
                         ? 'bg-[var(--tint-cyan)] font-semibold text-[var(--accent-2)]'

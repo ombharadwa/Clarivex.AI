@@ -49,6 +49,15 @@ export const AudioTranscriberModal: React.FC<AudioTranscriberModalProps> = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   const stopRecording = () => {
     if (recognitionRef.current) {
       try {
@@ -140,7 +149,7 @@ export const AudioTranscriberModal: React.FC<AudioTranscriberModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 backdrop-blur-md" style={{ background: 'rgba(4,7,18,0.72)' }}>
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 backdrop-blur-md" style={{ background: 'rgba(4,7,18,0.72)' }} role="dialog" aria-modal="true" aria-label="Voice input">
       <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl p-6 sm:p-8" style={{ background: 'var(--elevated)', border: '1px solid var(--line-strong)', boxShadow: 'var(--shadow-lg)' }}>
         <div className="absolute left-0 right-0 top-0 h-[2px]" style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-2))' }} />
 
@@ -163,6 +172,7 @@ export const AudioTranscriberModal: React.FC<AudioTranscriberModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close voice input"
             className="cursor-pointer rounded-lg p-1.5 transition-colors" style={{ color: 'var(--muted)' }}
           >
             <X className="w-5 h-5" />

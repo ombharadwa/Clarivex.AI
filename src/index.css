@@ -23,7 +23,7 @@
     --fg: #F4F6FB;
     --fg-soft: #C3C9D8;
     --muted: #8B93A7;
-    --faint: #5F6779;
+    --faint: #828A9E;
 
     /* Lines */
     --line: rgba(255, 255, 255, 0.08);
@@ -88,7 +88,7 @@
     --fg: #0B0E17;
     --fg-soft: #2A3145;
     --muted: #4E5769;
-    --faint: #6B7385;
+    --faint: #5F6779;
 
     --line: rgba(11, 14, 23, 0.1);
     --line-strong: rgba(11, 14, 23, 0.2);
