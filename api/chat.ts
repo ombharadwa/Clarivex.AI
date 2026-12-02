@@ -12,6 +12,20 @@ import {
 
 const MAX_ATTACHMENT_CHARS = 6000;
 
+/**
+ * Answer budget per speed setting. A smaller cap makes the first tokens arrive
+ * sooner and the answer finish faster, which is what "Fast" promises.
+ */
+const MODEL_TOKEN_BUDGET: Record<string, number> = {
+  fast: 320,
+  auto: 640,
+  deep: 1400,
+};
+
+function tokenBudget(model: unknown): number {
+  return MODEL_TOKEN_BUDGET[String(model ?? 'auto')] ?? MODEL_TOKEN_BUDGET.auto;
+}
+
 interface IncomingMessage {
   role: 'user' | 'assistant';
   content: string;
@@ -52,7 +66,7 @@ async function streamHostedAnswer(
   req: any,
   res: any,
   turns: ChatTurn[],
-  options: { mode?: string; persona?: string }
+  options: { mode?: string; persona?: string; maxTokens?: number }
 ) {
   const controller = new AbortController();
   // Stop the upstream request when the browser disconnects mid-answer.
@@ -152,7 +166,7 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const { messages, files = [], mode, persona, stream } = req.body || {};
+    const { messages, files = [], mode, persona, model: speed, stream } = req.body || {};
 
     const validation = validateChatInput(messages, files);
     if (!validation.ok) {
@@ -160,16 +174,17 @@ export default async function handler(req: any, res: any) {
     }
 
     const turns = withAttachments(messages as IncomingMessage[], files as IncomingFile[]);
+    const maxTokens = tokenBudget(speed);
 
     // Hosted LLM first: it is the only path that can answer arbitrary questions.
     let hostedError: unknown = null;
     if (hasHostedProvider()) {
       if (wantsStream(req.body)) {
-        return streamHostedAnswer(req, res, turns, { mode, persona });
+        return streamHostedAnswer(req, res, turns, { mode, persona, maxTokens });
       }
 
       try {
-        const result = await chatWithLlm(turns as LlmTurn[], { mode, persona });
+        const result = await chatWithLlm(turns as LlmTurn[], { mode, persona, maxTokens });
         return res.status(200).json({
           reply: result.reply,
           model: result.model,

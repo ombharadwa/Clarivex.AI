@@ -33,9 +33,13 @@ const STREAM_TIMEOUT_MS = 120_000;
 /** Longest throttle we are willing to sit through before giving up. */
 const MAX_RETRY_WAIT_MS = 20_000;
 /** How long to wait when the keyless endpoint reports a busy slot. */
-const BUSY_SLOT_WAIT_MS = 3_000;
-/** Busy-slot waits are cheap, so they get a larger budget than real failures. */
-const MAX_BUSY_RETRIES = 12;
+const BUSY_SLOT_WAIT_MS = 1_200;
+/**
+ * Busy-slot waits are cheap, but a user is staring at a spinner. Cap the total
+ * time spent waiting on one busy provider so a saturated keyless endpoint falls
+ * through to the next provider instead of stalling the answer for half a minute.
+ */
+const MAX_BUSY_RETRIES = 4;
 
 /** Pull a retry delay out of a provider error body ("Retry after 38s"). */
 function parseRetryAfterMs(body: string): number | null {

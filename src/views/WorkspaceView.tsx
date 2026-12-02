@@ -88,6 +88,15 @@ const STARTER_PROMPTS = [
   'What are your pricing tiers?',
 ];
 
+/** Status line shown inside the pending assistant bubble, per mode. */
+const PENDING_LABELS: Record<WorkspaceMode, string> = {
+  general: 'Thinking',
+  research: 'Researching',
+  coding: 'Writing code',
+  business: 'Analysing',
+  documents: 'Reading documents',
+};
+
 export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => {
   const { isDark, toggleTheme } = useTheme();
 
@@ -99,6 +108,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
   const [input, setInput] = useState('');
   const [files, setFiles] = useState<AttachedFile[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [isTranscribeModalOpen, setIsTranscribeModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -191,6 +201,19 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
   useEffect(() => {
     scrollToBottom();
   }, [currentConv?.messages, isGenerating]);
+
+  // Tick a visible counter while a request is in flight so a slow provider
+  // reads as "working" rather than "frozen".
+  useEffect(() => {
+    if (!isGenerating) {
+      setElapsed(0);
+      return;
+    }
+    const started = Date.now();
+    setElapsed(0);
+    const id = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 500);
+    return () => window.clearInterval(id);
+  }, [isGenerating]);
 
   const createNewChat = useCallback(() => {
     const newId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
@@ -377,11 +400,12 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
           messages: updatedMessages.slice(-25).map(m => ({ role: m.role, content: m.content })),
           mode,
           persona,
+          model,
           files: files.map(f => ({ name: f.name, mime: f.mime, data: f.data, text: f.text })),
           signal: abortControllerRef.current.signal,
         },
         {
-          onDelta: text =>
+          onDelta: text => {
             setConversations(prev =>
               prev.map(c => {
                 if (c.id !== targetConv!.id) return c;
@@ -392,7 +416,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                 }
                 return { ...c, messages: msgs };
               })
-            ),
+            );
+          },
         }
       );
 
@@ -722,70 +747,94 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ onSelectTab }) => 
                 </div>
               </div>
             ) : (
-              currentConv.messages.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`mx-auto flex max-w-3xl flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-                >
-                  <span className="mb-1 px-1 text-[10px] font-medium text-[var(--text-dim)]">
-                    {msg.role === 'user' ? 'You' : 'Clarivex AI'}
-                  </span>
+              currentConv.messages.map((msg, idx) => {
+                const isLast = idx === currentConv.messages.length - 1;
+                // The final assistant turn is the one being filled in while a
+                // request is in flight — it owns the thinking/streaming state.
+                const isPending = isGenerating && isLast && msg.role === 'assistant';
+                const isWaiting = isPending && !msg.content;
+                const isWriting = isPending && !!msg.content;
+
+                return (
                   <div
-                    className={`max-w-[92%] rounded-[var(--radius-lg)] px-4 py-3 text-[13px] leading-relaxed sm:max-w-[88%] ${
-                      msg.role === 'user'
-                        ? 'border border-[var(--line-accent)] bg-[var(--tint-accent)] text-[var(--text)]'
-                        : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--text-soft)]'
-                    }`}
+                    key={idx}
+                    className={`mx-auto flex max-w-3xl flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                   >
-                    {msg.role === 'assistant' ? (
-                      <Markdown content={msg.content} />
-                    ) : (
-                      <div className="whitespace-pre-wrap break-anywhere">{msg.content}</div>
-                    )}
+                    <span className="mb-1 px-1 text-[10px] font-medium text-[var(--text-dim)]">
+                      {msg.role === 'user' ? 'You' : 'Clarivex AI'}
+                    </span>
+                    <div
+                      className={`max-w-[92%] rounded-[var(--radius-lg)] px-4 py-3 text-[13px] leading-relaxed transition-colors sm:max-w-[88%] ${
+                        msg.role === 'user'
+                          ? 'border border-[var(--line-accent)] bg-[var(--tint-accent)] text-[var(--text)]'
+                          : isPending
+                            ? 'border border-[var(--line-accent)] bg-[var(--surface)] text-[var(--text-soft)] shadow-[var(--shadow-sm)]'
+                            : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--text-soft)]'
+                      }`}
+                    >
+                      {msg.role === 'assistant' ? (
+                        isWaiting ? (
+                          <div className="flex items-center gap-2.5">
+                            <span className="thinking-dots" aria-hidden="true">
+                              <span className="thinking-dot" />
+                              <span className="thinking-dot" />
+                              <span className="thinking-dot" />
+                            </span>
+                            <span className="text-[13px] text-[var(--text-muted)]">
+                              {PENDING_LABELS[mode] ?? 'Thinking'}
+                              <span className="animate-caret">…</span>
+                            </span>
+                            {elapsed > 0 && (
+                              <span className="ml-auto shrink-0 text-[11px] tabular-nums text-[var(--text-dim)]">
+                                {elapsed}s
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="relative">
+                            <Markdown content={msg.content} />
+                            {isWriting && <span className="stream-caret" aria-hidden="true" />}
+                          </div>
+                        )
+                      ) : (
+                        <div className="whitespace-pre-wrap break-anywhere">{msg.content}</div>
+                      )}
 
-                    {msg.role === 'assistant' && (
-                      <div className="mt-3 flex items-center gap-3 border-t border-[var(--line-soft)] pt-2 text-[11px] text-[var(--text-muted)]">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(msg.content, idx)}
-                          className="flex items-center gap-1 transition-colors hover:text-[var(--text)]"
-                        >
-                          {copiedId === idx ? (
-                            <>
-                              <Check className="h-3 w-3 text-[var(--accent-3)]" />
-                              Copied
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3 w-3" />
-                              Copy
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleRegenerate}
-                          className="flex items-center gap-1 transition-colors hover:text-[var(--text)]"
-                        >
-                          <RotateCcw className="h-3 w-3" />
-                          Regenerate
-                        </button>
-                      </div>
-                    )}
+                      {msg.role === 'assistant' && !isPending && (
+                        <div className="mt-3 flex items-center gap-3 border-t border-[var(--line-soft)] pt-2 text-[11px] text-[var(--text-muted)]">
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(msg.content, idx)}
+                            className="flex items-center gap-1 transition-colors hover:text-[var(--text)]"
+                          >
+                            {copiedId === idx ? (
+                              <>
+                                <Check className="h-3 w-3 text-[var(--accent-3)]" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                Copy
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleRegenerate}
+                            className="flex items-center gap-1 transition-colors hover:text-[var(--text)]"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            Regenerate
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
 
-            {isGenerating && (
-              <div className="mx-auto flex max-w-3xl flex-col items-start">
-                <span className="mb-1 text-[10px] font-medium text-[var(--text-dim)]">Clarivex AI</span>
-                <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[13px] text-[var(--text-soft)]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-soft)]" />
-                  {mode === 'research' ? 'Researching…' : 'Thinking…'}
-                </div>
-              </div>
-            )}
             <div ref={messagesEndRef} />
           </div>
 

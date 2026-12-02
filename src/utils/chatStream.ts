@@ -18,6 +18,8 @@ export interface ChatStreamRequest {
   messages: Array<{ role: string; content: string }>;
   mode?: string;
   persona?: string;
+  /** Speed/depth trade-off chosen in the workspace header. */
+  model?: string;
   files?: Array<{ name?: string; mime?: string; data?: string; text?: string }>;
   signal?: AbortSignal;
 }
