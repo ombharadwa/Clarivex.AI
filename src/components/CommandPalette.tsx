@@ -55,9 +55,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return COMMANDS;
-    return COMMANDS.filter(
-      c => c.label.toLowerCase().includes(q) || c.keywords.includes(q) || c.hint.toLowerCase().includes(q)
-    );
+    // Rank by where the match lands: a label hit beats a hint hit, which beats
+    // a keyword hit. Without this, "pricing" surfaces Services (which lists
+    // "pricing" as a keyword) above the actual Pricing page.
+    const scored = COMMANDS.map(c => {
+      const label = c.label.toLowerCase();
+      let score = -1;
+      if (label === q) score = 0;
+      else if (label.startsWith(q)) score = 1;
+      else if (label.includes(q)) score = 2;
+      else if (c.hint.toLowerCase().includes(q)) score = 3;
+      else if (c.keywords.includes(q)) score = 4;
+      return { c, score };
+    }).filter(x => x.score >= 0);
+    scored.sort((a, b) => a.score - b.score);
+    return scored.map(x => x.c);
   }, [query]);
 
   useEffect(() => {

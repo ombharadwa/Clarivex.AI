@@ -164,6 +164,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onSelectTab }) => {
                 <button
                   key={opt.label}
                   onClick={() => setAnnual(opt.value)}
+                  aria-pressed={annual === opt.value}
                   className="cursor-pointer rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium transition-colors"
                   style={{
                     background: annual === opt.value ? 'var(--surface)' : 'transparent',
